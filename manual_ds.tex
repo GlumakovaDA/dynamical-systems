@@ -102,7 +102,7 @@
 
 \theoremstyle{boldplain}
 \newtheorem{theorem}{Теорема}
-\newtheorem{lemma}{Лемма}
+\newtheorem{lemma}{Лемма}\renewcommand{\qedsymbol}{\ensuremath{\blacksquare}}
 
 \newtheoremstyle{colordefinition}
   {3pt}
@@ -160,13 +160,12 @@
 }
 
 \makeatletter
-
+\renewenvironment{proof}[1][\proofname]{%
+  \par\pushQED{\qed}\normalfont\topsep3pt\relax
+  \trivlist\item[\hskip\labelsep{\bfseries\color{thmcolor}#1.}]%
+}{\popQED\endtrivlist\@endpefalse}
 % Квадратик для theorem и lemma
-\@for\env@name:=theorem,lemma\do{%
-  \expandafter\let\csname orig@end\env@name\expandafter\endcsname\csname end\env@name\endcsname
-  \expandafter\edef\csname end\env@name\endcsname{%
-    \noexpand\envendmark\expandafter\noexpand\csname orig@end\env@name\endcsname}%
-}
+
 
 % Синие уголки для остальных окружений
 \@for\env@name:=definition,example,remark,problem,solution*\do{%
@@ -313,6 +312,7 @@
 В этой главе вводится понятие динамической системы на метрическом пространстве, рассматриваются основные примеры динамических систем с непрерывным и дискретным временем, а
 также примеры, в которых динамическая система не возникает. Затем определяются движения и
 траектории динамической системы, выделяются стационарные и периодические движения, вводятся инвариантные множества и полные траектории.
+После этого определяются предельные множества и изучается их связь с положительной устойчивостью по Лагранжу.
 
 
 \section{Понятие динамической системы на метрическом пространстве. Примеры}
@@ -1041,11 +1041,358 @@ $(x_1(0),x_2(0))=(x_{10},x_{20})$, имеет вид
 	Подсказка: рассмотреть $\omega^* = (\underbrace{0,\ 1,}_{\text{блоки длины 1}} \underbrace{0,\ 0,\ 0,\ 1,\ 1,\ 0,\ 1,\ 1,}_{\text{блоки длины 2}}
 	\underbrace{0,\ 0,\ 0,\ 0,\ 0,\ 1,\ 0,\ 1,\ 0,\ \ldots}_{\text{блоки длины 3}})$.
 \end{problem}
-
+\medskip
 
 %==================================================================================
 \section{Предельные множества и их свойства. Устойчивость по Лагранжу}
-\label{sec:intro-limit-sets}
+
+В этом разделе изучается поведение движений при неограниченном возрастании времени.
+Вводятся $\omega$- и $\alpha$-предельные множества точки и множества, а затем при условии асимптотической компактности доказываются их непустота, компактность, притяжение, инвариантность и связность.
+
+\subsection*{\texorpdfstring{$\boldsymbol{\omega}$- и $\boldsymbol{\alpha}$-предельные множества}{ω- и α-предельные множества}}
+Через большое время движение не обязано успокоиться в одной точке: оно может, например, снова и снова обходить замкнутую кривую. Поэтому состояния, которые движение посещает сколь угодно поздно, собирают в предельное множество. Для будущего оно называется $\omega$-предельным, для прошлого $\alpha$-предельным.
+\begin{definition}\label{def:omega-limit}
+Пусть $p\in M$. Точка $q\in M$ называется \textbf{$\boldsymbol{\omega}$-предельной точкой} $p$, если существует последовательность $\{t_k\}\subset\mathbb{T}_{+}$ такая, что $t_k\to+\infty$ и $\varphi^{t_k}(p)\to q$ при $k\to\infty$.\\
+Множество всех $\omega$-предельных точек точки $p$ называется её \textbf{$\boldsymbol{\omega}$-предельным множеством} и обозначается
+\begin{equation}\label{eq:omega-point}
+\omega(p)
+=
+\bigl\{
+q\in M
+\mid
+\exists\,\{t_k\}\subset\mathbb{T}_{+},\ 
+t_k\to+\infty:\ 
+\varphi^{t_k}(p)\to q
+\bigr\}.
+\end{equation}
+\end{definition}
+Для обратимой системы те же построения можно провести вспять по времени.
+\begin{definition}\label{def:alpha-limit}
+Пусть динамическая система обратима и $p\in M$. Точка $q\in M$ называется \textbf{$\boldsymbol{\alpha}$-предельной точкой} точки $p$, если существует последовательность $\{t_k\}\subset\mathbb{T}_{+}$ такая, что $t_k\to+\infty$ и $\varphi^{-t_k}(p)\to q$ при $k\to\infty$.\\
+Множество всех таких точек называется \textbf{$\boldsymbol{\alpha}$-предельным множеством} точки $p$ и обозначается $\alpha(p)$.
+\end{definition}
+\begin{remark}\label{rem:alpha-omega-letters}
+Буквы выбраны по их месту в греческом алфавите: $\alpha$ --- первая, $\omega$ --- последняя. Тем самым $\alpha(p)$ описывает отдалённое прошлое движения, а $\omega(p)$ --- его отдалённое будущее.
+\end{remark}
+
+\begin{remark}\label{rem:omega-return}
+Условие $q\in\omega(p)$ равносильно следующему: для любой окрестности $U(q)$ точки $q$ и любого $s\in\mathbb{T}_{+}$ найдётся момент $t\geq s$, в который $\varphi^t(p)\in U(q)$.
+Иными словами, положительная полутраектория возвращается в каждую окрестность точки $q$ при сколь угодно больших временах (рис.~\ref{fig:omega-return}).
+\end{remark}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{images/omega_limit_point (2).pdf}
+  \caption{Точка $q$ является $\omega$-предельной для $p$: положительная полутраектория возвращается в окрестность $U(q)$ в сколь угодно поздние моменты времени.}
+  \label{fig:omega-return}
+\end{figure}
+
+\begin{example}[Предельная периодическая траектория]\label{ex:omega-sequence}
+Пусть $\gamma$ --- периодическая траектория, и всякая другая траектория к ней притягивается в том смысле, что расстояние от $\varphi^t(x)$ до $\gamma$ стремится к нулю при $t\to+\infty$ (рис.~\ref{fig:placeholder}).\\
+
+Зафиксируем $x_0\in\gamma$ и точку $x\notin\gamma$. Поскольку движение по $\gamma$ периодично, а $\varphi^t(x)$ подходит к $\gamma$ всё ближе, можно выбрать моменты $t_k\to+\infty$ так, что $\varphi^{t_k}(x)\to x_0$.\\
+
+Следовательно, $x_0\in\omega(x)$. Точка $x_0\in\gamma$ произвольна, поэтому $\gamma\subset\omega(x)$. Точки вне $\gamma$ в это множество не входят: хвост траектории точки $x$ лежит в сколь угодно малой окрестности $\gamma$. Значит, $\omega(x)=\gamma$.
+Вместе с тем предел $\lim\limits_{t\to+\infty}\varphi^t(x)$ не существует и не равен $x_0$: двигаясь вдоль $\gamma$, точка $\varphi^t(x)$ снова и снова обходит всю периодическую траекторию.\\
+
+Именно поэтому в определении~\ref{def:omega-limit} предел берётся по последовательности моментов, а не по всему $t\to+\infty$.\\
+
+Такая ситуация реализуется, например, в системе (рис.~\ref{fig:wiggins-omega})
+\[
+\begin{cases}
+\dot x_1=0{,}05\,x_1(1-x_1^2-x_2^2)-x_2,\\
+\dot x_2=0{,}05\,x_2(1-x_1^2-x_2^2)+x_1,
+\end{cases}
+\]
+которая в полярных координатах записывается как $\dot r=0{,}05\,r(1-r^2)$, $\dot\theta=1$. Её фазовый портрет изображён на рисунке:
+\begin{itemize}
+    \item $\gamma=\{x_1^2+x_2^2=1\}$ --- устойчивый предельный цикл;
+    \item начало координат --- неустойчивый фокус и единственное исключение из условия притяжения;
+    \item остальные траектории наматываются на $\gamma$ изнутри и снаружи.
+\end{itemize}
+\end{example}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.65\linewidth]{omega_limit_cycle.pdf}
+  \caption{Точка периодической траектории $\gamma$ является $\omega$-предельной точкой точки $x$, хотя $\varphi^t(x)$ не сходится ни к одной точке $\gamma$.}
+  \label{fig:wiggins-omega}
+\end{figure}
+
+\begin{example}[Предельный цикл]\label{ex:omega-cycle}
+Вернёмся к системе~\eqref{eq:example with invariant set} из примера~\ref{ex:limit-cycle}.
+В полярных координатах она имеет вид
+\[
+\dot r = r(1-r^2), \qquad \dot\theta = 1.
+\]
+Начало координат~--- состояние равновесия, а единичная окружность
+\[
+S^1=\{(x_1,x_2)\in\mathbb{R}^2 \mid x_1^2+x_2^2=1\}
+\]
+является периодической траекторией. Фазовый портрет показан на рис.~\ref{fig:ch1-limit-cycle}.
+Найдём $\omega(p)$ в двух случаях.
+
+\smallskip
+\noindent\textbf{Случай $p=(0,0)$.} Движение стационарно, поэтому $\omega(p)=\{(0,0)\}$.
+
+\smallskip
+\noindent\textbf{Случай $p\ne(0,0)$.} Тогда $r(t)\to 1$ при $t\to+\infty$, а угол $\theta(t)=\theta(0)+t$ пробегает всю окружность.
+\begin{enumerate}
+  \item \emph{Окружность лежит в $\omega(p)$.} Пусть $q\in S^1$. Можно выбрать моменты $t_k\to\infty$, в которые угол близок к аргументу точки $q$, а радиус близок к единице. Тогда $\varphi^{t_k}(p)\to q$, поэтому $S^1\subset\omega(p)$.
+  \item \emph{Других точек в $\omega(p)$ нет.} Если $r\ne 1$, то точка не является $\omega$-предельной: при больших $t$ радиус остаётся близким к~1.
+\end{enumerate}
+
+Следовательно,
+\begin{equation}\label{eq:omega-example}
+\omega(p)=
+\begin{cases}
+S^1, & p\ne(0,0),\\[2pt]
+\{(0,0)\}, & p=(0,0).
+\end{cases}
+\end{equation}
+Проверка того, что система порождает полупоток, и описание $\alpha$-предельных множеств составляют задачу~\ref{task2-4}.
+\end{example}
+\begin{example}[Седло]\label{ex:saddle-limits}
+На рис.~\ref{fig:saddle-limits} показан фазовый портрет седла.
+Вдоль одной оси траектории приближаются к состоянию равновесия при $t\to+\infty$, вдоль другой --- при $t\to-\infty$.
+Одно и то же состояние равновесия может поэтому лежать в $\omega(p)$ для одних начальных точек и в $\alpha(p)$ для других.
+Общий случай линейной системы $\dot x=Ax$ составляет задачу~\ref{task6}.
+\end{example}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{saddle_portrait (1).pdf}
+    \caption{Седло: состояние равновесия принадлежит $\omega$-предельному множеству точек одной оси и $\alpha$-предельному множеству точек другой.}
+    \label{fig:saddle-limits}
+\end{figure}
+\subsection*{Предельные множества подмножеств}
+То же построение переносится с отдельной точки на произвольное множество начальных состояний. Теперь к пределу разрешается подходить по точкам, выбранным из этого множества, а не только по одной траектории.
+\begin{definition}\label{def:omega-set}
+Пусть $B\subset M$. \textbf{$\omega$-предельным множеством множества $B$} называется
+\begin{equation}\label{eq:omega-set}
+\omega(B)
+=
+\bigl\{
+q\in M
+\mid
+\exists\,\{p_k\}\subset B,\ 
+\exists\,\{t_k\}\subset\mathbb{T}_{+}:\ 
+t_k\to+\infty
+\text{ и }
+\varphi^{t_k}(p_k)\to q
+\bigr\}.
+\end{equation}
+\end{definition}
+\begin{definition}\label{def:basymptotic}
+Последовательность $\varphi^{t_k}(p_k)$, где $p_k\in B$ и $\mathbb{T}_{+}\ni t_k\to+\infty$, называется \textbf{$B$-асимптотической}.
+\end{definition}
+Таким образом, $\omega(B)$ есть множество пределов всех сходящихся $B$-асимптотических последовательностей.
+\begin{remark}\label{rem:omega-point-case}
+Если $B=\{p\}$, то $\omega(B)=\omega(\{p\}) = \omega(p)$, так как $p_k=p$ при всех $k$, и формула~\eqref{eq:omega-set} совпадает с формулой~\eqref{eq:omega-point}. 
+\end{remark}
+\medskip
+\begin{lemma}\label{lem:omega-intersection}
+Для любого множества $B\subset M$
+\begin{equation}\label{eq:omega-intersection}
+\omega(B)
+=
+\bigcap_{s\in\mathbb{T}_{+}}
+\overline{\bigcup_{t\geq s}\varphi^{t}(B)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Для точки $q\in M$ имеем
+\begin{multline*}
+q\in\omega(B)\iff
+\forall s\in T_+\quad q\in\overline{\bigcup_{t\ge s}\varphi^t(B)}\iff\\
+\iff \forall s\in T_+\ \forall\varepsilon>0\ \exists p=p(s,\varepsilon)\in B\ \exists t=t(s,\varepsilon)\ge s:\ 
+\rho\bigl(q,\varphi^t(p)\bigr)<\varepsilon \iff\\
+\iff q=\lim_{k\to\infty}\varphi^{t_k}(p_k)
+\end{multline*}
+(предел $B$-асимптотической последовательности).\\
+
+Последняя эквивалентность в сторону <<$\Rightarrow$>> получается переходом к 
+$t_k=t(k,1/k)$, $p_k=p(k,1/k)$, а в сторону <<$\Leftarrow$>> следует прямо из определения предела.\\
+\end{proof}
+\medskip
+Из формулы~\eqref{eq:omega-intersection} при $B=\{p\}$, в частности, следует включение $\omega(p)\subset\overline{\gamma^{+}(p)}$.
+\medskip
+\subsection*{Асимптотическая компактность и притяжение}
+Чтобы предельное множество было непустым и притягивало исходное множество, из $B$-асимптотических последовательностей нужно уметь извлекать сходящиеся подпоследовательности.
+\begin{definition}\label{def:asymp-compact}
+Множество $B\subset M$ называется \textbf{асимптотически компактным}, если из всякой $B$-асимптотической последовательности можно извлечь сходящуюся подпоследовательность.
+\end{definition}
+\begin{definition}\label{def:attracting}
+Множество $A\subset M$ называется \textbf{притягивающим} для множества $B\subset M$, если для любой окрестности $\mathcal{O}(A)$ множества $A$ найдется  $s\in\mathbb{T}_{+}$ такое, что $\varphi^{t}(B)\subset\mathcal{O}$ при всех $t\geq s$.
+\end{definition}
+
+\begin{theorem}\label{thm:asymp-compact}
+Пусть $B\subset M$ непусто. Следующие утверждения равносильны:
+\begin{enumerate}
+  \item множество $B$ асимптотически компактно;
+  \item множество $\omega(B)$ непусто, компактно и притягивает $B$;
+  \item существует компакт $K\subset M$, притягивающий $B$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Покажем, что $2\Rightarrow 3\Rightarrow 1\Rightarrow 2$.
+
+\medskip
+\noindent\textbf{1) $2\Rightarrow 3$.}
+Компакт $K=\omega(B)$ является искомым.
+
+\medskip
+\noindent\textbf{2) $3\Rightarrow 1$.}
+Пусть $K$~--- компакт, притягивающий $B$. Тогда
+\[
+\forall\varepsilon>0\ \ \exists s=s(\varepsilon)\in T_+:\quad
+\varphi^t(B)\subset O_\varepsilon(K)\quad\forall t\ge s,
+\]
+где $O_\varepsilon(K)$~--- $\varepsilon$-окрестность $K$.
+
+Рассмотрим произвольную $B$-асимптотическую последовательность $\varphi^{t_k}(p_k)$. Положим $\varepsilon=1/m$ и $t=t_{k_m}\ge m$. Получим, что
+\[
+\forall m\in\mathbb{N}\ \ \exists k_m\in\mathbb{N},\ q_m\in K:\quad
+\rho\bigl(\varphi^{t_{k_m}}(p_{k_m}),q_m\bigr)<\frac1m.
+\]
+В силу компактности $K$ последовательность $\{q_m\}\subset K$ имеет предельную точку $q\in K$. Тогда $q$ является предельной точкой и для $\varphi^{t_{k_m}}(p_{k_m})$. Что и требовалось.
+
+\medskip
+\noindent\textbf{3) $1\Rightarrow 2$.}
+Пусть $B$ асимптотически компактно. Тогда $\omega(B)\ne\varnothing$ по определению асимптотически компактного множества.
+
+Пусть $\{q_m\}\subset\omega(B)$~--- произвольная последовательность. По определению
+\[
+\forall m\ \ \exists t_m\in T_+,\ t_m\ge m\ \ \exists p_m\in B:\quad
+\rho\bigl(\varphi^{t_m}(p_m),q_m\bigr)<\frac1m.
+\]
+Поскольку $B$ асимптотически компактно, последовательность $\varphi^{t_m}(p_m)$ имеет предельную точку $q$, которая является предельной точкой и для $\{q_m\}$. Значит, $\omega(B)$~--- компакт.
+
+Покажем, что $\omega(B)$ притягивает $B$. Допустим противное. Тогда найдутся окрестность $O\supset\omega(B)$ и последовательности $\{t_k\}\subset T_+$, $\{p_k\}\subset B$ такие, что
+\[
+\varphi^{t_k}(p_k)\notin O\quad\text{при всех }k.
+\]
+Но $\varphi^{t_k}(p_k)$ имеет предельную точку $q\in\omega(B)\subset O$. Противоречие.
+\end{proof}
+
+\medskip
+\medskip
+\begin{remark}\label{rem:omega-point-case}
+Из доказанной равносильности получается описание наименьшего компакта, притягивающего $B$:
+
+Если множество $B\subset M$ асимптотически компактно, то $\omega(B)$ --- наименьший по включению компакт, притягивающий $B$:
+\begin{equation}\label{eq:omega-minimal}
+\omega(B)
+=
+\bigcap K,
+\end{equation}
+где пересечение берётся по всем компактам $K\subset M$, притягивающим $B$.
+\end{remark}
+
+\medskip
+\subsection*{Инвариантность и связность}
+\medskip
+Асимптотическая компактность даёт не только компактность $\omega(B)$, но и сохранение этого множества под действием системы. Связность требует, кроме того, непрерывного времени.
+\medskip
+\begin{theorem}\label{thm:omega-invariant}
+Пусть множество $B\subset M$ асимптотически компактно. Тогда $\omega(B)$ инвариантно, то есть $\varphi^{s}\bigl(\omega(B)\bigr)=\omega(B)$ при всех $s\in\mathbb{T}$.
+\end{theorem}
+\begin{proof}
+\\
+\leavevmode\par
+\begin{enumerate}
+\item \textquotedblleft$\subset$\textquotedblright: Пусть $\varphi^{t_k}(p_k)$~--- $B$-асимптотическая последовательность и $q=\lim\limits_{k\to+\infty}\varphi^{t_k}(p_k)$ её предельная точка. Последовательность
+$\varphi^{t_k+s}(p_k)=\varphi^{s}\bigl(\varphi^{t_k}(p_k)\bigr)$
+также является $B$-асимптотической и в силу непрерывности $\varphi^{s}(\cdot)$ имеет предельную точку $\varphi^{s}(q)$. Отсюда $\varphi^{s}(\omega(B))\subset\omega(B)$.
+\item \textquotedblleft$\supset$\textquotedblright: С другой стороны, последовательность $\varphi^{t_k-s}(p_k)$ после выбрасывания (если необходимо) конечного числа членов, для которых $t_k-s\notin\mathbb{T}$, также является $B$-асимптотической. Образы её предельных точек\footnotemark{} под действием $\varphi^{s}$ дадут предельные точки последовательности $\varphi^{t_k}(p_k)$. Поэтому $\varphi^{s}(\omega(B))\supset\omega(B)$.
+\end{enumerate}
+\end{proof}
+\footnotetext{Множество предельных точек не пусто в силу асимптотической компактности $B$.}
+\medskip
+Во втором включении используется асимптотическая компактность: без неё у последовательности $\varphi^{t_k-s}(p_k)$ могло бы не быть предельных точек в $M$.
+\medskip
+\begin{theorem}\label{thm:omega-connected}
+Пусть множество $B\subset M$ асимптотически компактно и связно, а $\mathbb{T}\in\{\mathbb{R},\mathbb{R}_{+}\}$. Тогда $\omega(B)$ связно.
+\end{theorem}
+\begin{proof}
+\leavevmode\par
+Допустим противное: $\omega(B)$ не связно. Тогда найдутся непустые открытые множества $U,V\subset M$ такие, что $U\cap V=\varnothing$ и $\omega(B)\subset U\cup V$.
+
+Так как $\omega(B)$ притягивает $B$, существует $s\in\mathbb{T}_{+}$, для которого
+\[
+\varphi^{t}(B)\subset U\cup V\qquad\text{при всех } t\ge s.
+\]
+
+Зафиксируем $t_*\ge s$. Множество $\varphi^{t_*}(B)$ связно как непрерывный образ связного множества $B$. Поэтому из $\varphi^{t_*}(B)\subset U\cup V$ следует, что либо $\varphi^{t_*}(B)\subset U$, либо $\varphi^{t_*}(B)\subset V$.
+
+Пусть для некоторых $t_1,t_2$, где $t_2>t_1\ge s$, выполнено $\varphi^{t_1}(B)\subset U$ и $\varphi^{t_2}(B)\subset V$. Рассмотрим
+\[
+\varphi^{[t_1,t_2]}(B)=\bigcup_{t\in[t_1,t_2]}\varphi^{t}(B)\subset U\cup V.
+\]
+Это множество связно как непрерывный образ связного множества $[t_1,t_2]\times B$ (здесь используется непрерывность времени). Значит, оно целиком лежит в $U$ или в $V$, то есть либо $\varphi^{[t_1,t_2]}(B)\cap U=\varnothing$, либо $\varphi^{[t_1,t_2]}(B)\cap V=\varnothing$. Но оно содержит $\varphi^{t_1}(B)\subset U$ и $\varphi^{t_2}(B)\subset V$, поэтому пересекает оба множества. Противоречие.
+\end{proof}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{images/omega_connectedness}
+  \caption{К доказательству теоремы~\ref{thm:omega-connected} для $B=\{p\}$. Если бы $\omega(p)$ распалось на две части $U$ и $V$, то непрерывная полутраектория, переходя от окрестности $U$ к окрестности $V$ и обратно, каждый раз пересекала бы зазор между ними. Связный кусок траектории $\varphi^{[t_1,t_2]}(p)$ не может целиком лежать в $U\cup V$ и при этом задевать обе части: получаем противоречие.}
+  \label{fig:omega-connectedness}
+\end{figure}
+Непрерывность времени использована там, где отрезок $[t_1,t_2]$ соединяет два момента в связное семейство состояний. Для дискретного времени это рассуждение не проходит; соответствующий пример приведён ниже (пример~\ref{ex:discrete-omega}).
+\subsection*{Положительная устойчивость по Лагранжу}
+
+\begin{definition}\label{def:lagrange}
+Движение $\varphi^{(\cdot)}(p)$ называется \textbf{положительно устойчивым по Лагранжу}, если замыкание $\overline{\gamma^{+}(p)}$ компактно в $(M,\rho)$.
+\end{definition}
+\begin{remark}\label{rem:lagrange-comments}
+Отметим несколько следствий определения~\ref{def:lagrange}.
+\begin{itemize}
+  \item Если $M=\mathbb{R}^n$ с евклидовой метрикой, то компакт --- это замкнутое ограниченное множество. Замыкание $\overline{\gamma^{+}(p)}$ замкнуто всегда, поэтому положительная устойчивость по Лагранжу равносильна ограниченности положительной полутраектории.
+  \item Если само фазовое пространство $M$ компактно, то замыкание любого подмножества компактно. В этом случае все движения положительно устойчивы по Лагранжу.
+  \item Стационарное движение имеет положительную полутраекторию $\{p\}$, а периодическое --- образ одного периода. Оба множества компактны, поэтому состояния равновесия и периодические движения положительно устойчивы по Лагранжу.
+\end{itemize}
+\end{remark}
+\begin{remark}
+    Если движение $\varphi^{(\cdot)}(p)$ положительно устойчиво по Лагранжу, то множество $B=\{p\}$ асимптотически компактно, так как $\overline{\gamma^{+}(p)}$~--- компакт. Таким образом, для положительно устойчивых по Лагранжу движений $\varphi^{(\cdot)}(p)$ справедливы утверждения:
+    \begin{enumerate}
+      \item множество $\omega(p)$ непусто и компактно, и $\lim\limits_{t\to+\infty}\rho\bigl(\varphi^{t}(p),\omega(p)\bigr)=0$;
+      \item $\varphi^{t}\bigl(\omega(p)\bigr)=\omega(p)$ при всех $t\in\mathbb{T}$;
+      \item множество $\omega(p)$ связно (для систем с непрерывным временем).
+\end{enumerate}
+\end{remark}
+\begin{remark}\label{rem:omega-trajectory}
+Переформулировка свойства (2). Инвариантность $\omega(p)$ можно прочитать так: через каждую $\omega$-предельную точку $q$ траектории $\gamma(p)$ проходит траектория, целиком состоящая из $\omega$-предельных точек траектории $\gamma(p)$.
+\\
+Действительно, $\varphi^{t}(q)\in\omega(p)$ при всех допустимых $t$.
+Если $\omega(p)$ компактно и инвариантно, через точку $q$ проходит и полная траектория, лежащая в $\omega(p)$ (замечание~\ref{rem:complete}).
+На рис.~\ref{fig:omega-through-point} точка $q$ лежит на предельном цикле, который и составляет $\omega$-предельное множество точки $p$.
+\end{remark}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{images/omega_through_point}
+  \caption{Через $\omega$-предельную точку $q$ траектории точки $p$ проходит траектория, целиком состоящая из $\omega$-предельных точек. Здесь это предельный цикл осциллятора ван дер Поля $\dot x_1=x_2$, $\dot x_2=-x_1+(1-x_1^2)x_2$. Зелёным показан устойчивый предельный цикл, красным --- неустойчивое состояние равновесия.}
+  \label{fig:omega-through-point}
+\end{figure}
+Без непрерывности времени связность может нарушиться, хотя замыкание положительной полутраектории компактно.
+\begin{example}[Дискретное время]\label{ex:discrete-omega}
+Пусть $M=\mathbb{R}$, $\mathbb{T}=\mathbb{Z}$ и $\varphi(p)=-p$. Отображение $\varphi$~--- гомеоморфизм, поэтому по примеру~\ref{ex:homeomorphism} оно порождает обратимую динамическую систему с дискретным временем.
+
+\smallskip
+\noindent\textbf{Случай $p\ne0$.} Итерации чередуются:
+\[
+\varphi^{2k}(p)=p,\qquad \varphi^{2k+1}(p)=-p.
+\]
+Поэтому $\gamma^{+}(p)=\{p,-p\}$. Это конечное множество, его замыкание компактно, и движение положительно устойчиво по Лагранжу.
+
+Выбирая чётные $t_k$, получаем предельную точку $p$, а выбирая нечётные~--- точку $-p$. Значит,
+\[
+\omega(p)=\{p,-p\}.
+\]
+Двухточечное множество несвязно. Следовательно, в теореме~\ref{thm:omega-connected} от условия $\mathbb{T}\in\{\mathbb{R},\mathbb{R}_{+}\}$ отказаться нельзя.
+
+\smallskip
+\noindent\textbf{Случай $p=0$.} Движение стационарно, и $\omega(0)=\{0\}$ связно.
+\end{example}
+
+
+
 
 \pracwork
 \label{sec:prac-03}
@@ -1064,12 +1411,13 @@ $(x_1(0),x_2(0))=(x_{10},x_{20})$, имеет вид
 			& \dot x = Ax
 		\end{aligned}
 	\end{equation*}
-	порождает ДС $\left(\{\varphi^t\}_{t\in \mathbb{R}},\ (\mathbb{R},\ \Vert\cdot\Vert)\right)$.
-	Определить $\omega$-предельные множества для точек фазового пространства (в зависимости от $A\in\mathbb{R}^n$).
+	порождает ДС $\left(\{\varphi^t\}_{t\in \mathbb{R}},\ (\mathbb{R}^n,\ \Vert\cdot\Vert)\right)$.
+	Определить $\omega$-предельные множества для точек фазового пространства (в зависимости от $A\in\mathbb{R}^{n\times n}$).
 \end{problem}
 
 	\begin{problem}\label{task7}
-		Разобрать пример из~\cite[с.~275]{NemytskyS-1947-rus} с несвязным $\omega$-предельным множеством в случае, когда ${\rm cl}\left(\gamma^{+}(p)\right)$ не компакт:
+		Разобрать пример из Немыцкий В.В., Степанов В.В., 1947 Качественная
+теория дифференциальных уравнений, с. 275 с несвязным $\omega$-предельным множеством в случае, когда ${\rm cl}\left(\gamma^{+}(p)\right)$ не компакт:
 		\begin{equation}\label{eq:task7}
 			\begin{array}{ccl}
 				\dot \rho = \frac{\rho}{1+\rho}, \\
@@ -1078,9 +1426,11 @@ $(x_1(0),x_2(0))=(x_{10},x_{20})$, имеет вид
 		\end{equation}
 
 		
-		\begin{figure}[ht]
+		\begin{figure}[H]
 			\centering
-			\includegraphics[width=0.3\linewidth]{images/notconnected}
+			\includegraphics[width=0.4\linewidth]{images/notconnected.pdf}
+			\caption{Фазовый портрет к задаче~\ref{task7}: плоскость отображена на полосу $|x_1|<1$, прямые $x_1=\pm1$ --- траектории. Красным показано неустойчивое состояние равновесия.}
+			\label{fig:task7-notconnected}
 		\end{figure}
 		
 		Выписать решения, нарисовать фазовый портрет.
@@ -2338,7 +2688,7 @@ $(x_1(0),x_2(0))=(x_{10},x_{20})$, имеет вид
 	\[
 	\varphi(t+s, p) = \varphi(t, \varphi(s, p)),
 	\]
-	что соответствует условию \(\varphi_{t+s} = \varphi_t \circ \varphi_s\).
+	что соответствует условию \(\varphi^{t+s} = \varphi^t \circ \varphi^s\).
 	
 	3) Функция \(\varphi(t, p) = p e^t\) является непрерывной по обеим переменным \(t\) и \(p\).
 	
@@ -2952,7 +3302,7 @@ $\Rightarrow (\pi k, \ 0)$, где $k \ \vdots \ 2$, --- устойчивые с
 
 
 
-\begin{figure}[!h]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=1\linewidth]{images/alpha_025}
 	\caption{Фазовый портрет системы \eqref{eq:system 3-4} при $\alpha=\frac{1}{4}$.}
@@ -2961,7 +3311,7 @@ $\Rightarrow (\pi k, \ 0)$, где $k \ \vdots \ 2$, --- устойчивые с
 
 
 
-\begin{figure}[!h]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=1\linewidth]{images/alpha_05}
 	\caption{Фазовый портрет системы \eqref{eq:system 3-4} при $\alpha=\frac{1}{2}$.}
@@ -2970,7 +3320,7 @@ $\Rightarrow (\pi k, \ 0)$, где $k \ \vdots \ 2$, --- устойчивые с
 
 
 
-\begin{figure}[!h]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=1\linewidth]{images/alpha_2}
 	\caption{Фазовый портрет системы \eqref{eq:system 3-4} при $\alpha=2$.}
@@ -3057,32 +3407,39 @@ $$
 Пусть $L<1.$ 
 Тогда из формулы Барроу
 \begin{equation*}
-	\int^{x(t)}_{x_0} \frac{dx}{f(x)}=t,\ f(x_0) \ne 0,
+\int^{x(t)}_{x_0} \frac{dx}{f(x)}=t,\ f(x_0) \ne 0,
 \end{equation*}
 следует, что правая часть стремится к бесконечности при $t\to \infty.$ Но если $\lim_{t\to+\infty}x(t)<1,$ то левая часть не стремится к бесконечности, так как:
 \begin{equation*}
-	\lim_{t\to\infty}\int^{x(t)}_{x_0} \frac{dx}{f(x)}=\int^{L}_{x_0} \frac{dx}{f(x)}\leq M(L-x_0)<\infty,
+\lim_{t\to\infty}\int^{x(t)}_{x_0} \frac{dx}{f(x)}=\int^{L}_{x_0} \frac{dx}{f(x)}\leq M(L-x_0)<\infty,
 \end{equation*}
 где $M=\max_{x\in[x_0,L]}\cfrac{1}{f(x)}<\infty,$ так как $f(x)>0$ на $[x_0,L]$ и, следовательно, $\cfrac{1}{f(x)}$ непрерывная функция на компакте $[x_0,L].$
 Противоречие.
 
+Аналогично при $t\to-\infty$: $x(t)$ монотонно убывает и ограничена снизу, поэтому $x(t)\to L'\ge0$. Если $L'>0$, то
+\begin{equation*}
+\int_{x(t)}^{x_0}\frac{dx}{f(x)}=-t\to+\infty,
+\end{equation*}
+тогда как левая часть при $x(t)\to L'$ конечна, так как $f>0$ на $[L',x_0]$. Противоречие, значит, $L'=0$.
+
+Итак, для $x_0\in(0,1)$ решение $x(t)$ непрерывно и возрастает от $0$ (при $t\to-\infty$) до $1$ (при $t\to+\infty$), не достигая их. Поэтому оно проходит через все точки интервала $(0,1)$.
+
 Таким образом,
 \begin{equation*}
-	\begin{aligned}
-	&\omega(x_0) = 
-	\begin{cases}
-		0, &\text{если } x_0 = 0,\\
-		1, &\text{если } x_0 \in (0,\ 1],
-	\end{cases}\\
-		&\gamma(x_0) = 
-	\begin{cases}
-		\{0\}, &\text{если } x_0 = 0,\\
-		[x_0,\ 1], &\text{если } x_0 \in (0,\ 1].
-	\end{cases}
-		\end{aligned}
+\omega(x_0) =
+\begin{cases}
+\{0\}, & x_0 = 0,\\
+\{1\}, & x_0 \in (0,\ 1],
+\end{cases}
+\qquad
+\gamma(x_0) =
+\begin{cases}
+\{0\}, & x_0 = 0,\\
+(0,\ 1), & x_0 \in (0,\ 1),\\
+\{1\}, & x_0 = 1.
+\end{cases}
 \end{equation*}
-  
- 	
+  	
  
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -3092,50 +3449,241 @@ $$
 
 \textbf{Решение задачи \ref{task6}}
 
-Пусть $\left(\left\{\varphi^t\right\}_{t \in \mathbb{R}},(\mathbb{R},\|\cdot\|)\right)$ --- ДС, порожденная уравнением из условия и $\varphi^t(p)=x(t,p)$, где x(t,p) - решение. Оно единственно, так как выполнено условие Липшица. 
-Знаем, что
-$$x(0, p) = p, p \in R^n$$
-И решение будет иметь вид:
-$$x(t, p) = e^{At}p$$
+Пусть $\left(\left\{\varphi^t\right\}_{t \in \mathbb{R}},(\mathbb{R}^n,\|\cdot\|)\right)$ --- ДС, порожденная уравнением из условия, и $\varphi^t(p)=x(t,p)$, где $x(t,p)$ --- решение. Оно единственно и определено при всех $t\in\mathbb R$, так как выполнено глобальное условие Липшица. 
+Решение с $x(0,p)=p$ имеет вид
+$$x(t, p) = e^{At}p.$$
+Групповое свойство $\varphi^{t+s}=\varphi^t\circ\varphi^s$ следует из $e^{A(t+s)}=e^{At}e^{As}$, а отображение $(t,p)\mapsto e^{At}p$ непрерывно.
+
 Определим $\omega$-предельные множества.
 
-Пусть $\lambda_i(A)$ --- собственные числа матрицы A, $i = 1, \dots, n$. Будем считать, что $\det A \not = 0$.
+Пусть $\lambda_i(A)$ --- собственные числа матрицы $A$, $i = 1, \dots, n$. Разложим фазовое пространство в прямую сумму $A$-инвариантных подпространств
+$$\mathbb{R}^n=E^s\oplus E^c\oplus E^u,$$
+где $E^s$, $E^c$, $E^u$ отвечают собственным числам с ${\rm Re}\lambda_i<0$, ${\rm Re}\lambda_i=0$, ${\rm Re}\lambda_i>0$ соответственно. Точку $p$ запишем как $p=p_s+p_c+p_u$, тогда
+$$x(t,p)=e^{At}p_s+e^{At}p_c+e^{At}p_u.$$
 
-Рассмотрим разные случаи для A, известные из курса теории управления:
+Рассмотрим разные случаи для $p$:
 \begin{itemize}
-	\item ${\rm Re}\lambda_i(A)<0 ~ \forall i$ - $\{0\}$ является асимптотически устойчивым решением, и, следовательно, $\omega$-предельным множеством для всех движений.
-	\item $\exists j : {\rm Re}\lambda_j(A)>0$ - $\omega$-предельное множество пустое для всех движений.
-	\item ${\rm Re}\lambda_i(A)=0, {\rm Im}\lambda_i(A)\not=0$ - $\omega$-предельное множество для соответствующего движения - цикл, проходящий через точку p.
+\item $p_u\ne0$ --- $|x(t,p)|\to\infty$ при $t\to+\infty$ (слагаемое $e^{At}p_u$ растёт экспоненциально и доминирует), поэтому $\omega(p)=\varnothing$.
+\item $p_u=0$, $p_c=0$, т.е. $p\in E^s$ --- $x(t,p)\to0$, поэтому $\omega(p)=\{0\}$. В частности, при ${\rm Re}\lambda_i(A)<0$ $\forall i$ это верно для всех $p$.
+\item $p_u=0$, $p_c\ne0$ --- $e^{At}p_s\to0$, поэтому $\omega(p)=\omega(p_c)$ определяется движением по $E^c$:
+\begin{itemize}
+\item если траектория $e^{At}p_c$ неограничена (это происходит при ненулевой компоненте $p_c$ вдоль жордановых клеток размера $\ge2$), то $\omega(p)=\varnothing$;
+\item если она ограничена (в частности, когда $A|_{E^c}$ диагонализуема), то $\omega(p)$ --- замыкание траектории точки $p_c$: цикл, проходящий через $p_c$, если частоты соизмеримы, иначе --- тор; при $p_c\in\ker A$ --- сама точка $p_c$.
 \end{itemize}
-
+\end{itemize}
  
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
+	
+\textbf{Решение задачи \ref{task7}}
 
-	
-	\textbf{Решение задачи \ref{task7} (не доделана)} 
-	
-	Решение данной системы можно записать с помощью W-функции Ламберта, являющейся решением уравнения $\omega e^\omega=z$ относительно $\omega$. То есть $\omega = W(z),$ где $W$ - функция Ламберта.\\
-	Тогда решение системы выглядит так:
-	$$\begin{array}{ccl}
-		&  \rho(t)=W(C_1e^t)\\
-		& \theta(t) = \ln(C_1e^t)-W(C_1e^t)+C_2
-	\end{array}$$
-	Чтобы перейти к системе из книги необходимо произвести данные преобразования: $$(\rho, \theta) \xrightarrow[]{\xi=\rho \cos(\theta), x_2 = \rho \sin(\theta)} (\xi, x_2) \xrightarrow[]{\xi \xrightarrow{} \frac{x_1}{1-x_1^2}} (x_1, x_2).$$
-	Причем $x_1 \in (-1, 1)$. 
-	Система уравнений принимает вид: 
-	$$\dot x_1=\frac{x_1(1-x_1^2)-x_2(1-x_1^2)^2}{(1+x_1^2)(1+\rho)}$$
-	$$\dot x_2 = \frac{x_1+x_2(1-x_1^2)}{(1-x_1^2)(1+\rho)}.$$
-	
+\textit{1. Решение в полярных координатах.}
 
+Разделим переменные в уравнении для $\rho$:
+\begin{equation*}
+\frac{1+\rho}{\rho}\,d\rho=dt \ \Rightarrow\ \ln\rho+\rho=t+c \ \Rightarrow\ \rho e^{\rho}=C_1e^{t},\qquad C_1=\rho_0e^{\rho_0}.
+\end{equation*}
+Решение выражается через $W$-функцию Ламберта ($W(z)e^{W(z)}=z$):
+\begin{equation*}
+\rho(t)=W(C_1e^t),\qquad \theta(t)=\ln\rho(t)+\theta_0-\ln\rho_0.
+\end{equation*}
+Здесь использовано $\dot\theta=\frac1{1+\rho}=\frac{\dot\rho}{\rho}$, откуда $\theta=\ln\rho+\mathrm{const}$. При $\rho_0=0$ получаем равновесие $\rho\equiv0$ (начало координат).
+
+Свойства решения при $\rho_0>0$:
+\begin{itemize}
+\item $\rho(t)$ строго возрастает, $\rho\to\infty$ при $t\to+\infty$ и $\rho\to0$ при $t\to-\infty$;
+\item $\theta(t)=\ln\rho+\mathrm{const}$ стремится к $+\infty$ при $t\to+\infty$ и к $-\infty$ при $t\to-\infty$;
+\item $\dot\rho\le1$, поэтому $\rho(t)\le\rho_0+t$: решение не уходит на бесконечность за конечное время, и поток определён при всех $t\in\mathbb R$.
+\end{itemize}
+На плоскости траектории --- раскручивающиеся спирали, выходящие из начала координат (неустойчивое равновесие) и уходящие на бесконечность.
+
+\textit{2. Переход к полосе.}
+
+Положим $\xi=\rho\cos\theta$, $x_2=\rho\sin\theta$ и сделаем замену $\xi=\dfrac{x_1}{1-x_1^2}$, которая отображает $\mathbb R$ на $(-1,1)$. Плоскость переходит в полосу $|x_1|<1$, система принимает вид
+\begin{equation*}
+\dot x_1=\frac{x_1(1-x_1^2)-x_2(1-x_1^2)^2}{(1+x_1^2)(1+\rho)},\qquad
+\dot x_2=\frac{x_1+x_2(1-x_1^2)}{(1-x_1^2)(1+\rho)},
+\end{equation*}
+где $\rho=\sqrt{\dfrac{x_1^2}{(1-x_1^2)^2}+x_2^2}$.
+
+При $|x_1|\to1$ имеем $\rho\to\infty$ и $\rho(1-x_1^2)\to1$, поэтому правая часть непрерывно продолжается на замкнутую полосу $M=\{|x_1|\le1\}\times\mathbb R$:
+\begin{equation*}
+\dot x_1=0,\qquad \dot x_2=\pm1\quad\text{при } x_1=\pm1.
+\end{equation*}
+Прямые $x_1=1$ и $x_1=-1$ --- траектории: по первой точка движется вверх, по второй вниз.
+
+\textit{3. Предельные множества.}
+
+\begin{itemize}
+\item $p=(0,0)$: равновесие, $\omega(p)=\alpha(p)=\{p\}$.
+\item $p$ на прямой $x_1=\pm1$: $x_2(t)\to\pm\infty$ монотонно, поэтому $\omega(p)=\varnothing$.
+\item $p$ в открытой полосе, $p\ne(0,0)$: докажем, что
+\begin{equation*}
+\omega(p)=\{x_1=1\}\cup\{x_1=-1\}.
+\end{equation*}
+\begin{enumerate}
+\item Так как $\rho(t)\to\infty$, ограниченных по $\xi$ предельных точек нет, поэтому $\omega(p)\subset\{|x_1|=1\}$.
+\item Пусть $c\in\mathbb R$. На промежутке, где $\theta$ растёт от $2m\pi-\frac\pi2$ до $2m\pi+\frac\pi2$, непрерывная функция $x_2=\rho\sin\theta$ меняется от $-\rho$ до $+\rho$. Поэтому найдётся момент $t_m\to\infty$, когда $x_2(t_m)=c$.
+\item В этот момент $\sin\theta=c/\rho\to0$, $\cos\theta>0$, откуда $\cos\theta\to1$ и $\xi=\rho\cos\theta\to+\infty$, то есть $x_1(t_m)\to1$. Значит, $(1,c)\in\omega(p)$.
+\item Аналогично для $\theta$ около $(2m+1)\pi$ получаем $x_1\to-1$, то есть $(-1,c)\in\omega(p)$.
+\end{enumerate}
+\item $\alpha(p)=\{(0,0)\}$ для всех $p$ в открытой полосе, $p\ne(0,0)$, так как $\rho\to0$ при $t\to-\infty$.
+\end{itemize}
+
+Таким образом, $\omega(p)$ состоит из двух непересекающихся неограниченных прямых, то есть несвязно. Здесь замыкание положительной полутраектории $\mathrm{cl}\,\gamma^{+}(p)$ не компактно, и утверждение о связности $\omega$-предельного множества неприменимо.
+
+\textit{4. Фазовый портрет} изображён на рис.~\ref{fig:task7-notconnected}: спирали выходят из неустойчивого равновесия в нуле и наматываются на прямые $x_1=\pm1$, поочерёдно приближаясь то к одной, то к другой.
 
 
  
 	
 	
 	
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+\textbf{Решение задачи \ref{task2-4}}
+
+\textit{1. Полярные координаты.}
+
+Положим $x_1=r\cos\theta$, $x_2=r\sin\theta$. Тогда $r\dot r=x_1\dot x_1+x_2\dot x_2=r^2(1-r^2)$ и $r^2\dot\theta=x_1\dot x_2-x_2\dot x_1=r^2$, откуда
+\begin{equation*}
+\begin{cases}
+\dot r=r(1-r^2),\\
+\dot\theta=1.
+\end{cases}
+\end{equation*}
+Решение (как в задаче~\ref{task2-2}):
+\begin{equation*}
+r(t)=\frac{r_0}{\sqrt{e^{-2t}+r_0^2(1-e^{-2t})}},\qquad \theta(t)=\theta_0+t.
+\end{equation*}
+
+\textit{2. ДС.}
+
+Правая часть --- многочлен, поэтому решение единственно. Знаменатель $e^{-2t}+r_0^2(1-e^{-2t})$ --- выпуклая комбинация $1$ и $r_0^2$ при $t\ge0$, поэтому он положителен, и решения продолжимы на $[0,+\infty)$. При $r_0>1$ он обращается в нуль при $t=\frac12\ln\left(1-\frac1{r_0^2}\right)<0$: назад по времени решение уходит на бесконечность за конечное время. Следовательно, система порождает ДС $\left(\{\varphi^t\}_{t\in\mathbb R_+},\ (\mathbb R^2,\ \|\cdot\|)\right)$, но не на $\mathbb R$.
+
+\textit{3. Траектории.}
+
+\begin{itemize}
+\item $r_0=0$ и $r_0=1$: равновесие $(0,0)$ и цикл $r=1$.
+\item $0<r_0<1$: $r$ возрастает, $r\to1$ при $t\to+\infty$ и $r\to0$ при $t\to-\infty$.
+\item $r_0>1$: $r$ убывает, $r\to1$ при $t\to+\infty$.
+\end{itemize}
+Так как $\theta(t)=\theta_0+t$ пробегает все значения, при $r_0\ne0$ траектория наматывается на всю окружность $r=1$.
+
+\textit{4. Предельные множества.}
+
+\begin{equation*}
+\omega(p)=
+\begin{cases}
+\{(0,0)\}, & r_0=0,\\
+\{x_1^2+x_2^2=1\}, & r_0>0,
+\end{cases}
+\qquad
+\alpha(p)=
+\begin{cases}
+\{(0,0)\}, & 0\le r_0<1,\\
+\{x_1^2+x_2^2=1\}, & r_0=1,\\
+\text{не определено}, & r_0>1,
+\end{cases}
+\end{equation*}
+так как при $r_0>1$ нет полного движения.
+
+\textit{5. Фазовый портрет} изображён на рис.~\ref{fig:task2-4}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{images/task2-4_pp}
+\caption{Фазовый портрет к задаче~\ref{task2-4}. Красным показано неустойчивое равновесие $(0,0)$, зелёным --- устойчивый цикл $x_1^2+x_2^2=1$.}
+\label{fig:task2-4}
+\end{figure}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+\textbf{Решение задачи \ref{task2-5}}
+
+\textit{1. Полярные координаты.}
+
+Положим $h(x_1,x_2)=(x_1-1)^2+x_2^2$. Правая часть системы равна $h$, умноженной на правую часть системы из задачи~\ref{task2-4}. В полярных координатах $x_1=r\cos\theta$, $x_2=r\sin\theta$:
+\begin{equation*}
+\begin{cases}
+\dot r=r(1-r^2)\,h,\\
+\dot\theta=h,
+\end{cases}
+\qquad h=r^2-2r\cos\theta+1=(r-1)^2+2r(1-\cos\theta).
+\end{equation*}
+Здесь $h\ge0$, и $h=0$ только в точке $e=(1,0)$.
+
+\textit{2. Состояния равновесия.}
+
+Правая часть обращается в нуль, только если $h=0$ или $r=0$. Равновесий два: $(0,0)$ и $e=(1,0)$.
+
+\textit{3. ДС.}
+
+Правая часть --- многочлен, поэтому решение единственно. При $t\ge0$
+\begin{equation*}
+\frac{d}{dt}\frac{r^2}{2}=r^2(1-r^2)h\le0\quad\text{при } r\ge1,
+\end{equation*}
+поэтому $r(t)\le\max\{r_0,1\}$, и решения продолжимы на $[0,+\infty)$.
+
+Назад по времени при $r_0>1$ решение существует не при всех $t<0$. При $r\ge r_0>1$ имеем $h\ge(r-1)^2\ge(r_0-1)^2$, поэтому $\dot r\le-c<0$, и при движении назад $r$ достигает $2$ за конечное время. При $r\ge2$ выполнено $h\ge\frac{r^2}{4}$ и $r^2-1\ge\frac34r^2$, откуда $\dot r\le-\frac3{16}r^5$. Для $w=r^{-4}$ получаем $\dot w\ge\frac34$, и $w$ обращается в нуль за конечное время при $t<0$. При $r_0\le1$ решение ограничено и продолжимо на всю ось.
+
+Следовательно, система порождает ДС $\left(\{\varphi^t\}_{t\in\mathbb R_+},\ (\mathbb R^2,\ \|\cdot\|)\right)$.
+
+\textit{4. Траектории.}
+
+Вне точки $e$ поле отличается от поля задачи~\ref{task2-4} положительным множителем $h$, поэтому траектории как кривые те же, меняется только скорость движения по ним:
+\begin{itemize}
+\item $0<r_0<1$: $r$ возрастает, $r\to1$ при $t\to+\infty$ и $r\to0$ при $t\to-\infty$;
+\item $r_0>1$: $r$ убывает, $r\to1$ при $t\to+\infty$;
+\item $\dot\theta=h>0$ вне $e$, угол монотонно растёт.
+\end{itemize}
+
+Окружность $r=1$ распадается на равновесие $e$ и дугу $\theta\in(0,2\pi)$. На дуге
+\begin{equation*}
+\dot\theta=2-2\cos\theta=4\sin^2\frac\theta2,\qquad \cot\frac{\theta(t)}2=\cot\frac{\theta_0}2-2t.
+\end{equation*}
+Отсюда $\theta(t)\to2\pi$ при $t\to+\infty$ и $\theta(t)\to0$ при $t\to-\infty$: дуга --- гомоклиническая траектория, выходящая из $e$ и возвращающаяся в $e$.
+
+\textit{5. Предельные множества.}
+
+Пусть $r_0\ne0,1$. Траектория идёт по спирали $r=\rho(s)$, $\theta=\theta_0+s$ задачи~\ref{task2-4}, причём $ds/dt=h$. Если бы $s(t)\to s^*<\infty$ при $t\to+\infty$, точка $\varphi^t(p)$ сходилась бы к точке спирали, где $h>0$, то есть не к равновесию --- противоречие. Значит, $s\to+\infty$, траектория обходит окружность $r=1$ бесконечно много раз, и её $\omega$-предельное множество --- вся окружность, включая $e$.
+
+Итак,
+\begin{equation*}
+\omega(p)=
+\begin{cases}
+\{(0,0)\}, & r_0=0,\\
+\{e\}, & r_0=1,\\
+\{x_1^2+x_2^2=1\}, & r_0\ne0,1,
+\end{cases}
+\qquad
+\alpha(p)=
+\begin{cases}
+\{(0,0)\}, & 0\le r_0<1,\\
+\{e\}, & r_0=1,\\
+\text{не определено}, & r_0>1.
+\end{cases}
+\end{equation*}
+
+\textit{6. Фазовый портрет} изображён на рис.~\ref{fig:task2-5}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{images/task2-5_pp}
+\caption{Фазовый портрет к задаче~\ref{task2-5}. Красным показаны неустойчивые равновесия $(0,0)$ и $e=(1,0)$, зелёным --- притягивающая окружность $x_1^2+x_2^2=1$ (равновесие $e$ и гомоклиническая траектория).}
+\label{fig:task2-5}
+\end{figure}
+
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
@@ -3177,8 +3725,14 @@ $$x(t, p) = e^{At}p$$
 			& 1 - r^2 < 0, \quad r^2 - 4 > 0 \quad \Rightarrow \quad \frac{dV}{dt} < 0.
 		\end{aligned}
 	\end{equation*}	
-	Таким образом, все решения системы остаются в области $r \leq R$ для всех $t \in \mathbb{R}$.
-	Так как решения ограничены и определены для всех $t \in \mathbb{R}$, ОДУ порождает динамическую систему.
+	Таким образом, при $t\ge0$ все решения остаются в области $r\le\max\{r_0,\,2\}$, так как $r=2$ --- решение, а при $r>2$ функция $V$ убывает.
+Решения ограничены при $t\ge0$ и, в силу гладкости правой части, единственны, поэтому они продолжимы на $[0,+\infty)$, и ОДУ порождает ДС $(\{\varphi^t\}_{t\in\mathbb R_+},\ (\mathbb R^2,\ \|\cdot\|))$.
+
+При $r_0>2$ назад по времени решение существует не при всех $t<0$.
+Действительно, при $r\ge3$ выполнено $\dot r\le-\frac{40}{81}r^5$, поэтому для $w=r^{-4}$ имеем $\dot w\ge\frac{160}{81}$, и $w$ обращается в 0 за конечное время при $t<0$, то есть $r\to\infty$.
+Если $2<r_0<3$, то на $[r_0,3]$ выполнено $\dot r\le -m<0$, и значение $r=3$ достигается за конечное время.
+Поэтому на $\mathbb R$ поток не определён.
+При $r_0\le2$ решение ограничено и продолжимо на всю ось $t\in\mathbb R$.
 	
 	Рассмотрим уравнения \eqref{eq:polar_system}.
 	
@@ -3204,7 +3758,11 @@ $$x(t, p) = e^{At}p$$
 			& 1 - r^2 < 0, \quad r^2 - 4 > 0 \quad \Rightarrow \quad \dot{r} < 0.
 		\end{aligned}
 	\end{equation*}
-	Следовательно, $r(t) \to 2$ при $t \to +\infty$.
+	Следовательно, $r(t) \to 2$ при $t \to +\infty$.\\
+
+    Во всех трёх случаях функция $r(t)$ монотонна и ограничена, поэтому имеет предел $L$, причём $\dot r=r(1-r^2)(r^2-4)$ обращается в 0 при $r=L$ (иначе $r$ была бы неограниченной).\\
+Единственные нули --- $r=0,\,1,\,2$, откуда и получаются указанные пределы.
+Аналогично при $t\to-\infty$: если $0<r_0<1$, то $r(t)$ возрастает и ограничена числом $1$, а если $1<r_0<2$, то убывает и ограничена снизу числом $1$, поэтому в обоих случаях $r(t)\to1$.\\
 	
 	Решение для $\theta(t)$:
 	\begin{equation*}
@@ -3213,61 +3771,25 @@ $$x(t, p) = e^{At}p$$
 		\end{aligned}
 	\end{equation*}
 	
-	Определим предельные множества.
-	
-	$\omega$-предельное множество:
-	
-	- Если $0 < r_0 < 1$, то $r(t) \to 0$ при $t \to +\infty$, а $\theta(t)$ неограниченно возрастает. Поэтому
-	\begin{equation*}
-		\begin{aligned}
-			& \omega(p) = \{(0, 0)\}.
-		\end{aligned}
-	\end{equation*}
-	
-	- Если $r_0 \geq 1$, то $r(t) \to 2$, а $\theta(t)$ пробегает все значения. Поэтому
-	\begin{equation*}
-		\begin{aligned}
-			& \omega(p) = \{ (r, \theta) \mid r = 2, \theta \in \mathbb{R} \}.
-		\end{aligned}
-	\end{equation*}
-	
-	$\alpha$-предельное множество:
-	
-	- Если $0 < r_0 \leq 2$, то при $t \to -\infty$ $r(t) \to 1$, а $\theta(t) \to -\infty$. Поэтому
-	\begin{equation*}
-		\begin{aligned}
-			& \alpha(p) = \{ (r, \theta) \mid r = 1, \theta \in \mathbb{R} \}.
-		\end{aligned}
-	\end{equation*}
-	
-	- Если $r_0 > 2$, то $r(t) \to \infty$ при $t \to -\infty$. Поэтому
-	\begin{equation*}
-		\begin{aligned}
-			& \alpha(p) = \varnothing.
-		\end{aligned}
-	\end{equation*}
-	
-	Таким образом, предельные множества имеют вид:
-	\begin{equation*}
-		\begin{aligned}
-			& \omega(p) =
-			\begin{cases}
-				\{(0, 0)\}, & \text{если } 0 < r_0 < 1, \\
-				\{ (r, \theta) \mid r = 2, \theta \in \mathbb{R} \}, & \text{если } r_0 \geq 1.
-			\end{cases}
-		\end{aligned}
-	\end{equation*}
-	
-	\begin{equation*}
-		\begin{aligned}
-			& \alpha(p) =
-			\begin{cases}
-				\{ (r, \theta) \mid r = 1, \theta \in \mathbb{R} \}, & \text{если } 0 < r_0 \leq 2, \\
-				\varnothing, & \text{если } r_0 > 2.
-			\end{cases}
-		\end{aligned}
-	\end{equation*}
-	
+	Так как $\theta(t)$ пробегает все значения, при $r(t)\to1$ или $r(t)\to2$ предельным множеством является вся окружность. При $r_0>2$ полного движения нет, и $\alpha(p)$ не определено. Таким образом,
+\begin{equation*}
+\omega(p) =
+\begin{cases}
+\{(0, 0)\}, & \text{если } 0 \le r_0 < 1, \\
+\{ (r, \theta) \mid r = 1, \theta \in \mathbb{R} \}, & \text{если } r_0 = 1, \\
+\{ (r, \theta) \mid r = 2, \theta \in \mathbb{R} \}, & \text{если } r_0 > 1.
+\end{cases}
+\end{equation*}
+
+\begin{equation*}
+\alpha(p) =
+\begin{cases}
+\{(0, 0)\}, & \text{если } r_0 = 0, \\
+\{ (r, \theta) \mid r = 1, \theta \in \mathbb{R} \}, & \text{если } 0 < r_0 < 2, \\
+\{ (r, \theta) \mid r = 2, \theta \in \mathbb{R} \}, & \text{если } r_0 = 2, \\
+\text{не определено}, & \text{если } r_0 > 2.
+\end{cases}
+\end{equation*}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
@@ -3277,136 +3799,129 @@ $$x(t, p) = e^{At}p$$
 
 Запишем решение системы в явном виде:
 \begin{equation*}
-	\begin{aligned}
-		\dot x_3 = \alpha, \Rightarrow x_3(t) = \alpha t + x_{30},
-	\end{aligned}
+\begin{aligned}
+\dot x_3 = \alpha, \Rightarrow x_3(t) = \alpha t + x_{30},
+\end{aligned}
 \end{equation*} 
 где $x_{30} = x_3(0)$ --- начальное условие для $x_3$ в момент времени $t = 0$.
 
 
 Для записи $x_1(t)$ и $x_2(t)$ введем замены
 \begin{equation*}
-	\begin{aligned}
-		& x_1(t) = r(t) \cdot \cos \left( \theta(t) \right), \\
-		& x_2(t) = r(t) \cdot \sin \left( \theta(t) \right).
-	\end{aligned}
+\begin{aligned}
+& x_1(t) = r(t) \cdot \cos \left( \theta(t) \right), \\
+& x_2(t) = r(t) \cdot \sin \left( \theta(t) \right).
+\end{aligned}
 \end{equation*}
 Тогда
 \begin{equation*}
-	\begin{aligned}
-		& \dot x_1 = \dot r \cos(\theta) - r \cdot \sin(\theta) \cdot \dot \theta, \\
-		& \dot x_2 = \dot r \sin(\theta) + r \cdot \cos(\theta) \cdot \dot \theta.
-	\end{aligned}
+\begin{aligned}
+& \dot x_1 = \dot r \cos(\theta) - r \cdot \sin(\theta) \cdot \dot \theta, \\
+& \dot x_2 = \dot r \sin(\theta) + r \cdot \cos(\theta) \cdot \dot \theta.
+\end{aligned}
 \end{equation*}
 Подставив пересчитанные значения $x_1(t)$ и $x_2(t)$ в исходную систему, получим
 \begin{equation*}
-	\begin{aligned}
-		\begin{cases}
-			(\dot r - r (1 - r^2)) \cdot \cos(\theta) = r \cdot \sin(\theta) \cdot (\dot \theta - 1) \\
-			(\dot r - r (1 - r^2)) \cdot \sin(\theta) = r \cdot \cos(\theta) \cdot (1 - \dot \theta) 
-		\end{cases}
-	\end{aligned}
+\begin{aligned}
+\begin{cases}
+(\dot r - r (1 - r^2)) \cdot \cos(\theta) = r \cdot \sin(\theta) \cdot (\dot \theta - 1) \\
+(\dot r - r (1 - r^2)) \cdot \sin(\theta) = r \cdot \cos(\theta) \cdot (1 - \dot \theta) 
+\end{cases}
+\end{aligned}
 \end{equation*}
 Видим, что решением будет функция $r \equiv 0$, а также функции, для которых
 \begin{equation*}
-	\begin{aligned}
-		\begin{cases}
-			\dot r = r (1 - r^2) \\
-			\dot \theta = 1
-		\end{cases}
-	\end{aligned}
+\begin{aligned}
+\begin{cases}
+\dot r = r (1 - r^2) \\
+\dot \theta = 1
+\end{cases}
+\end{aligned}
 \end{equation*}
 
 
 Из условия $\dot \theta = 1$ получаем 
 \begin{equation*}
-	\begin{aligned}
-		\theta (t) = t + \theta_0.
-	\end{aligned}
+\begin{aligned}
+\theta (t) = t + \theta_0.
+\end{aligned}
 \end{equation*}
 
 
 
 Решая уравнение $\dot r = r (1 - r^2)$ и принимая во внимание факт того, что $r \ge 0$, получим
 \begin{equation*}
-	\begin{aligned}
-		\displaystyle r(t) = \frac{r_0}{\sqrt{e^{-2t} + r_0^2(1 - e^{-2t})}},
-	\end{aligned}
+\begin{aligned}
+\displaystyle r(t) = \frac{r_0}{\sqrt{e^{-2t} + r_0^2(1 - e^{-2t})}},
+\end{aligned}
 \end{equation*}
 где $r_0 = r(0)$.
 
 
 %Проверка:
 %\begin{enumerate}
-%	\item $\displaystyle r(t) = \frac{r_0}{\sqrt{e^{-2t} + r_0^2(1 - e^{-2t})}} = \frac{r_0}{\sqrt{(1-r_0^2)e^{-2t} + r_0^2}}$ --- запишем для удобства вычислений;
-%	
-%	\item $\displaystyle \dot r (t) = \frac{r_0 \cdot \left( -\frac{1}{2} \right) \cdot (1 - r_0^2) \cdot (-2) \cdot e^{-2t}}{\left((1 - r_0^2) e^{-2t} + r_0^2\right)^{3 / 2}} = \frac{r_0 (1-r_0^2)e^{-2t}}{\left((1 - r_0^2) e^{-2t} + r_0^2\right)^{3 / 2}}$;
-%	
-%	\item $\displaystyle r(t) (1 - r^2(t)) = \frac{r_0}{\sqrt{(1-r_0^2)e^{-2t} + r_0^2}} \left( 1 - \frac{r_0^2}{(1-r_0^2) e^{-2t} + r_0^2} \right) = \\ = \frac{r_0}{\left((1-r_0^2)e^{-2t} + r_0^2\right)^{1 / 2}} \cdot \frac{(1-r_0^2)e^{-2t} + r_0^2 - r_0^2}{(1-r_0^2)e^{-2t} + r_0^2} = \frac{r_0 (1-r_0^2)e^{-2t}}{\left((1 - r_0^2) e^{-2t} + r_0^2\right)^{3 / 2}}$.
+%\item $\displaystyle r(t) = \frac{r_0}{\sqrt{e^{-2t} + r_0^2(1 - e^{-2t})}} = \frac{r_0}{\sqrt{(1-r_0^2)e^{-2t} + r_0^2}}$ --- запишем для удобства вычислений;
+%
+%\item $\displaystyle \dot r (t) = \frac{r_0 \cdot \left( -\frac{1}{2} \right) \cdot (1 - r_0^2) \cdot (-2) \cdot e^{-2t}}{\left((1 - r_0^2) e^{-2t} + r_0^2\right)^{3 / 2}} = \frac{r_0 (1-r_0^2)e^{-2t}}{\left((1 - r_0^2) e^{-2t} + r_0^2\right)^{3 / 2}}$;
+%
+%\item $\displaystyle r(t) (1 - r^2(t)) = \frac{r_0}{\sqrt{(1-r_0^2)e^{-2t} + r_0^2}} \left( 1 - \frac{r_0^2}{(1-r_0^2) e^{-2t} + r_0^2} \right) = \\ = \frac{r_0}{\left((1-r_0^2)e^{-2t} + r_0^2\right)^{1 / 2}} \cdot \frac{(1-r_0^2)e^{-2t} + r_0^2 - r_0^2}{(1-r_0^2)e^{-2t} + r_0^2} = \frac{r_0 (1-r_0^2)e^{-2t}}{\left((1 - r_0^2) e^{-2t} + r_0^2\right)^{3 / 2}}$.
 %\end{enumerate}
 Итак, можем записать
 \begin{equation}\label{eq:task2-2-sol-1}
-	\begin{aligned}
-		\begin{cases}
-			x_1(t) = 0 \\
-			x_2(t) = 0 \\
-			x_3(t) = \alpha t + x_{30}
-		\end{cases}
-	\end{aligned}
+\begin{aligned}
+\begin{cases}
+x_1(t) = 0 \\
+x_2(t) = 0 \\
+x_3(t) = \alpha t + x_{30}
+\end{cases}
+\end{aligned}
 \end{equation}
 в случае, если н. у. задаются как $x_1(0) = x_2(0) = 0$ и $x_3(0) = x_{30}$; И
 \begin{equation}\label{eq:task2-2-sol-2}
-	\begin{aligned}
-		\begin{cases}
-			\displaystyle x_1(t) = \frac{\sqrt{x_{10}^2 + x_{20}^2} \cdot \cos(t + \arctan(x_{20} / x_{10}))}{\sqrt{e^{-2t}+(x_{10}^2 + x_{20}^2)(1 - e^{-2t})}} \\
-			
-			\displaystyle x_2(t) = \frac{\sqrt{x_{10}^2 + x_{20}^2} \cdot \sin(t + \arctan(x_{20} / x_{10}))}{\sqrt{e^{-2t}+(x_{10}^2 + x_{20}^2)(1 - e^{-2t})}} \\
-			
-			x_3(t) = \alpha t + x_{30}
-		\end{cases}
-	\end{aligned}
+\begin{aligned}
+\begin{cases}
+\displaystyle x_1(t) = \frac{\sqrt{x_{10}^2 + x_{20}^2} \cdot \cos(t + \theta_0)}{\sqrt{e^{-2t}+(x_{10}^2 + x_{20}^2)(1 - e^{-2t})}} \\
+
+\displaystyle x_2(t) = \frac{\sqrt{x_{10}^2 + x_{20}^2} \cdot \sin(t + \theta_0)}{\sqrt{e^{-2t}+(x_{10}^2 + x_{20}^2)(1 - e^{-2t})}} \\
+
+x_3(t) = \alpha t + x_{30}
+\end{cases}
+\end{aligned}
 \end{equation}
-в случае, если $x_1(0) = x_{10}$, $x_2(0) = x_{20}$, $x_3(0) = x_{30}$, причем $\sqrt{x_{10}^2 + x_{20}^2} \neq 0$;
+в случае, если $x_1(0) = x_{10}$, $x_2(0) = x_{20}$, $x_3(0) = x_{30}$, причем $\sqrt{x_{10}^2 + x_{20}^2} \neq 0$, а $\theta_0$ --- полярный угол точки $(x_{10},\ x_{20})$: $x_{10}=r_0\cos\theta_0$, $x_{20}=r_0\sin\theta_0$.
+
+Знаменатель $e^{-2t}+r_0^2(1-e^{-2t})$ положителен при всех $t\ge0$ (это выпуклая комбинация $1$ и $r_0^2$), поэтому решения продолжимы на $[0,+\infty)$. При $r_0\le1$ он положителен при всех $t\in\mathbb R$, а при $r_0>1$ обращается в нуль при $t=\frac12\ln\left(1-\frac1{r_0^2}\right)<0$, и решение уходит на бесконечность за конечное время. Поэтому система порождает ДС $\left(\{\varphi^t\}_{t\in\mathbb R_+},\ (\mathbb R^3,\ \|\cdot\|)\right)$.
  
-	 
 Отметим, что 
 \begin{equation*}
-	\begin{aligned}
-		\frac{\sqrt{x_{10}^2 + x_{20}^2}}{\sqrt{e^{-2t}+(x_{10}^2 + x_{20}^2)(1 - e^{-2t})}} \xrightarrow[t \rightarrow +\infty]{} 1,
-	\end{aligned}
+\begin{aligned}
+\frac{\sqrt{x_{10}^2 + x_{20}^2}}{\sqrt{e^{-2t}+(x_{10}^2 + x_{20}^2)(1 - e^{-2t})}} \xrightarrow[t \rightarrow +\infty]{} 1,
+\end{aligned}
 \end{equation*}
 поэтому в формулах из \eqref{eq:task2-2-sol-2}
 \begin{equation*}
-	\begin{aligned}
-		& x_1(t) \xrightarrow[t \rightarrow +\infty]{} \cos(t + \arctan(x_{20} / x_{10})), \\
-		& x_2(t) \xrightarrow[t \rightarrow +\infty]{} \sin(t + \arctan(x_{20} / x_{10})).
-	\end{aligned}
+\begin{aligned}
+& x_1(t) \xrightarrow[t \rightarrow +\infty]{} \cos(t + \theta_0), \\
+& x_2(t) \xrightarrow[t \rightarrow +\infty]{} \sin(t + \theta_0),
+\end{aligned}
 \end{equation*}
+то есть траектории приближаются к цилиндру $x_1^2+x_2^2=1$.
 
-
-
-
-С учетом формул из \eqref{eq:task2-2-sol-1} и вида формул из \eqref{eq:task2-2-sol-2} при $t \rightarrow +\infty$, можем записать следующее:
+Так как $\alpha\ne0$, то $x_3(t)=\alpha t+x_{30}\to\pm\infty$ при $t\to+\infty$ как в \eqref{eq:task2-2-sol-1}, так и в \eqref{eq:task2-2-sol-2}. Следовательно, $|x(t)|\to\infty$ для любой точки $p$, у траектории нет предельных точек, и
 \begin{equation*}
-	\begin{aligned}
-		\omega(p) =
-		\begin{cases}
-			\{ (x_1, \ x_2, \ x_3) \ | \ x_1 = x_2 = 0, \ x_3 \in \mathbb{R} \}, & \text{если } p = (0, \ 0, \ c), \ \text{где } c \in \mathbb{R} \\
-			\{ (x_1, \ x_2, \ x_3) \ | \ x_1^2 + x_2^2 = 1, \ x_3 \in \mathbb{R} \}, & \text{если } p \neq (0, \ 0, \ c), \ \text{где } c \in \mathbb{R}
-		\end{cases}
-	\end{aligned}
+\omega(p)=\varnothing \quad \text{для всех } p\in\mathbb R^3.
 \end{equation*}
 
 
-Фазовый портрет изображен на рис. \ref{task2-2-fig-1}, код построения --- в листинге~\ref{listing:16task}.
-\begin{figure}[!h]
-	\begin{centering}
-		\includegraphics[width=0.8\linewidth]{images/task_16_portrait}
-		\caption{Фазовый портрет рассматриваемой системы при $\alpha = 0.2$. 
-		Код построения --- в листинге~\ref{listing:16task}.}
-		\label{task2-2-fig-1}
-	\end{centering}
+Фазовый портрет изображен на рис. \ref{task2-2-fig-1}.
+\begin{figure}[H]
+\begin{centering}
+\includegraphics[width=0.8\linewidth]{images/task_16_portrait}
+\caption{Фазовый портрет рассматриваемой системы при $\alpha = 0.2$. Зелёным показан устойчивый инвариантный цилиндр $x_1^2+x_2^2=1$ (траектории на нём --- винтовые линии, не замкнутые).}
+\label{task2-2-fig-1}
+\end{centering}
 \end{figure}
+
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -3418,37 +3933,38 @@ $$x(t, p) = e^{At}p$$
 Так как \(\dot{x}_3 = 0\), то \(x_3(t) = x_{30} = \text{const}\), то есть \(x_3\) является постоянным параметром. Поэтому можно рассмотреть систему на плоскости \((x_1, x_2)\) при фиксированном значении \(x_3 = x_{30}\):
 
 \begin{equation*}
-		\dot{x}_1 = -x_2 + x_1\left(1 - x_{30}^2 - x_1^2 - x_2^2\right), \\
-		\dot{x}_2 = x_1 + x_2\left(1 - x_{30}^2 - x_1^2 - x_2^2\right).
+\begin{aligned}
+&\dot{x}_1 = -x_2 + x_1\left(1 - x_{30}^2 - x_1^2 - x_2^2\right), \\
+&\dot{x}_2 = x_1 + x_2\left(1 - x_{30}^2 - x_1^2 - x_2^2\right).
+\end{aligned}
 \end{equation*}
 
-Правая часть системы является непрерывной и гладкой по \(x_1\) и \(x_2\),но не является глобально липшицевой. Чтобы показать, что система порождает динамическую систему (то есть её решения существуют и единственны при любых \(t \in \mathbb{R}\)), необходимо доказать глобальное существование решений.
-Для этого покажем, что решения системы остаются ограниченными при любых \(t\).
+Правая часть гладкая, поэтому решение единственно. Продолжимость исследуем в полярных координатах.
 
 Рассмотрим функцию \( r = \sqrt{x_1^2 + x_2^2} \):
 
 \begin{equation*}
-	\begin{aligned}
-		x_1 = r \cos \theta, \quad x_2 = r \sin \theta.
-	\end{aligned}
+\begin{aligned}
+x_1 = r \cos \theta, \quad x_2 = r \sin \theta.
+\end{aligned}
 \end{equation*}
 
 \begin{equation*}
-	\dot{r} = \frac{x_1 \dot{x}_1 + x_2 \dot{x}_2}{r}, \quad \dot{\theta} = \frac{x_1 \dot{x}_2 - x_2 \dot{x}_1}{r^2}.
+\dot{r} = \frac{x_1 \dot{x}_1 + x_2 \dot{x}_2}{r}, \quad \dot{\theta} = \frac{x_1 \dot{x}_2 - x_2 \dot{x}_1}{r^2}.
 \end{equation*}
 
 Подставляя \(\dot{x}_1\) и \(\dot{x}_2\), получаем
 
 \begin{equation*}
-	\dot{r} = r \left(1 - x_{30}^2 - r^2\right) \quad \text{и} \quad \dot{\theta} = 1.
+\dot{r} = r \left(1 - x_{30}^2 - r^2\right) \quad \text{и} \quad \dot{\theta} = 1.
 \end{equation*}
 
 Таким образом, система в полярных координатах принимает вид:
 \begin{equation*}
-	\begin{cases}
-		\dot{r} = r \left(1 - x_{30}^2 - r^2\right), \\
-		\dot{\theta} = 1.
-	\end{cases}
+\begin{cases}
+\dot{r} = r \left(1 - x_{30}^2 - r^2\right), \\
+\dot{\theta} = 1.
+\end{cases}
 \end{equation*}
 
 Рассмотрим три случая для параметра \( a = 1 - x_{30}^2 \).
@@ -3456,80 +3972,71 @@ $$x(t, p) = e^{At}p$$
 Случай 1: \( a > 0 \) (\( x_{30}^2 < 1 \))
 
 \begin{itemize}
-	\item Стационарные точки для \( r \): \( r = 0 \) и \( r = \sqrt{a} \).
-	\item При \( 0 < r < \sqrt{a} \): \(\dot{r} > 0\)
-	\item При \( r > \sqrt{a} \): \(\dot{r} < 0\)
-	\item Следовательно, при \( t \to +\infty \) \( r(t) \to \sqrt{a} \) и остаётся ограниченной сверху и снизу.
+\item Стационарные точки для \( r \): \( r = 0 \) и \( r = \sqrt{a} \).
+\item При \( 0 < r < \sqrt{a} \): \(\dot{r} > 0\)
+\item При \( r > \sqrt{a} \): \(\dot{r} < 0\)
+\item Следовательно, при \(r_0>0\) и \( t \to +\infty \) \( r(t) \to \sqrt{a} \).
 \end{itemize}
 
 Случай 2: \( a \leq 0 \) (\( x_{30}^2 \geq 1 \))
 
 \begin{itemize}
-	\item Уравнение для \( r \): \( \dot{r} = r \left(a - r^2\right) \) с \( a - r^2 \leq 0 \) для всех \( r \geq 0 \).
-	\item Следовательно, \(\dot{r} \leq 0\) и при \( t \to +\infty \) \( r(t) \to 0 \) оставаясь положительным и ограниченным
+\item Уравнение для \( r \): \( \dot{r} = r \left(a - r^2\right) \) с \( a - r^2 \leq 0 \) для всех \( r \geq 0 \).
+\item Следовательно, \(\dot{r} \leq 0\) и при \( t \to +\infty \) \( r(t) \to 0 \).
 \end{itemize}
-Во всех случаях \(r\) остаётся положительным и ограниченным, поэтому \(x_1\) и \(x_2\) также остаются ограниченными при любых \(t\).
+Во всех случаях при \(t\ge0\) функция \(r\) остаётся ограниченной: \(r(t)\le\max\{r_0,\sqrt{\max\{a,0\}}\}\), так как для \(V=\frac12 r^2\) выполнено \(\dot V=r^2(a-r^2)<0\) при \(r^2>\max\{a,0\}\). Поэтому \(x_1\) и \(x_2\) также ограничены при \(t\ge0\), и по теореме о продолжении решения продолжимы на \([0,+\infty)\).
 
-Поскольку решения остаются в ограниченной области фазового пространства и правая часть системы гладкая, по теореме о продолжении решений обыкновенных дифференциальных уравнений решения могут быть продолжены на всю числовую ось \(t \in \mathbb{R}\).
+Назад по времени это неверно. Положим \(w=r^{-2}\), тогда \(\dot w=-2aw+2\), откуда
+\begin{equation*}
+w(t)=\frac1a+\Bigl(w_0-\frac1a\Bigr)e^{-2at}\ \ (a\ne0),\qquad w(t)=w_0+2t\ \ (a=0).
+\end{equation*}
+Если \(r_0^2>\max\{a,0\}\), то \(w\) обращается в нуль при некотором конечном \(t<0\), то есть \(r\to\infty\) за конечное время. Если же \(0\le r_0^2\le\max\{a,0\}\), решение ограничено и продолжимо на всё \(\mathbb R\).
+
+Следовательно, система порождает ДС \(\left(\{\varphi^t\}_{t\in\mathbb R_+},\ (\mathbb R^3,\ \|\cdot\|)\right)\).
 
 Определим \(\omega\)-предельные множества.
-Из вышесказанного можем определить \(\omega\)-предельные множества.
 
 \begin{itemize}
-	\item Случай 1: Если \( x_{30}^2 < 1 \), то:
-	\begin{itemize}
-		\item Для точки \( p = (0, 0) \):
-		\begin{equation*}
-			\omega(p) = \{(0, 0)\}
-		\end{equation*}
-		
-		\item Для точки \( p \neq (0, 0) \):
-		\begin{equation*}
-			\omega(p) = \text{окружность радиуса } r = \sqrt{1 - x_{30}^2} \text{ в плоскости } x_3 = x_{30}.
-		\end{equation*}
-	\end{itemize}
-	
-	\item Случай 2: Если \( x_{30}^2 \geq 1 \), то:
-	\begin{equation*}
-		\omega(p) = \{(0, 0)\} \quad \forall p. \text{ в плоскости } x_3 = x_{30}.
-	\end{equation*}
-\end{itemize}
-
-3. Построим фазовый портрет
-
-Случай \(x_{30}^2 < 1\)
+\item Случай 1: Если \( x_{30}^2 < 1 \), то:
 \begin{itemize}
-	\item Траектории сходятся к окружности радиуса \(r = \sqrt{1 - x_{30}^2}\).
-	\item Угловая координата \(\theta(t) = \theta_0 + t\) линейно возрастает.
-	\item Траектории представляют собой спирали, сходящиеся к окружности при \(t \to +\infty\).
+\item Для точки \( p = (0, 0, x_{30}) \):
+\begin{equation*}
+\omega(p) = \{(0, 0, x_{30})\}
+\end{equation*}
+
+\item Для точки \( p \neq (0, 0, x_{30}) \):
+\begin{equation*}
+\omega(p) = \text{окружность радиуса } r = \sqrt{1 - x_{30}^2} \text{ в плоскости } x_3 = x_{30}.
+\end{equation*}
 \end{itemize}
 
-\begin{figure}[!h]
+\item Случай 2: Если \( x_{30}^2 \geq 1 \), то:
+\begin{equation*}
+\omega(p) = \{(0, 0, x_{30})\} \quad \forall p, \text{ где } x_{30}=x_3(p).
+\end{equation*}
+\end{itemize}
+
+\textit{Фазовый портрет.} При \(x_{30}^2<1\) траектории --- спирали, наматывающиеся на окружность \(r=\sqrt{1-x_{30}^2}\) (рис.~\ref{fig:22projection1}), при \(x_{30}^2\ge1\) --- спирали, сходящиеся к точке \((0,0,x_{30})\) (рис.~\ref{fig:22projection2}). Общий вид --- на рис.~\ref{fig:22pp}.
+
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.6\linewidth]{images/22phase_portrait_1}
 	\caption{Проекция фазового портрета системы \eqref{eq:task2-3sys} на плоскость $(x_1,\ x_2)$ при \(x_{30}^2 = 0.8\).}
 								\label{fig:22projection1}
 \end{figure}
 
-Случай \(x_{30}^2 \geq 1\)
-\begin{itemize}
-	\item Радиус \(r(t) \to 0\) при \(t \to +\infty\).
-	\item Траектории спирально закручиваются к началу координат.
 
-\end{itemize}
-
-\begin{figure}[!h]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.55\linewidth]{images/22phase_portrait_2}
 	\caption{Проекция фазового портрета системы \eqref{eq:task2-3sys} на плоскость $(x_1,\ x_2)$ при \(x_{30}^2 = 1.6\).}
 						\label{fig:22projection2}
 \end{figure}
 
-\begin{figure}[!h]
+\begin{figure}[H]
 	\centering
-	\includegraphics[width=1\linewidth]{images/22phase_portrait_3d}
-	\caption{Фазовый портрет системы \eqref{eq:task2-3sys}.
-			Код построения --- в листинге~\ref{listing:22-2example}.}
+	\includegraphics[width=1\linewidth]{lims (2)/images/3d23.pdf}
+	\caption{Фазовый портрет системы \eqref{eq:task2-3sys}.}
 			\label{fig:22pp}
 \end{figure}
 
@@ -3539,39 +4046,53 @@ $$x(t, p) = e^{At}p$$
 
 
 \textbf{Решение задачи \ref{task2-1}}
+Правая часть гладкая, поэтому решение с любым начальным условием единственно. Здесь $x_2(t)=x_{20}e^{-t}$ определено при всех $t$, поэтому достаточно исследовать $x_1$.
 
+\begin{itemize}
+\item При $t\ge0$: для $V=x_1^2$ выполнено $\dot V=2x_1^2(1-x_1^2)<0$ при $|x_1|>1$, поэтому $|x_1(t)|\le\max\{|x_{10}|,1\}$, и решение продолжимо на $[0,+\infty)$.
+\item При $t<0$: если $|x_{10}|>1$, то для $w=x_1^{-2}$ имеем $\dot w=-2w+2$, то есть $w(t)=1+(w_0-1)e^{-2t}$ и $w_0<1$. Тогда $w=0$ при $t=\frac12\ln(1-w_0)<0$: решение уходит на бесконечность за конечное время. При $|x_{10}|\le1$ решение продолжимо на $\mathbb R$.
+\end{itemize}
+
+Следовательно, система порождает ДС $\left(\{\varphi^t\}_{t\in\mathbb R_+},\ (\mathbb R^2,\ \|\cdot\|)\right)$.\\
+\medskip
 Рассмотрим матрицу Якоби: $J=
 \begin{pmatrix}
 	1-3x_1^2 & 0 \\
 	0 & -1
 \end{pmatrix}$\\
-Исследуем устойчивость состояний равновесия: 
-$\begin{matrix}
-	Equilibrium & EigenValues \\
-	(0, 0) & 1, -1 \\
-	(1, 0) & -2, -1 \\
-	(-1, 0) & -2, -1 \\
-\end{matrix}$\\
-Откуда заключаем, что точка (0, 0) - седловая, а другие состояния равновесия - устойчивые узлы.\\
+Состояния равновесия и собственные числа $J$:
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+равновесие & собственные числа & тип \\
+\hline
+$(0,0)$ & $1,\ -1$ & седло \\
+$(1,0)$ & $-2,\ -1$ & устойчивый узел \\
+$(-1,0)$ & $-2,\ -1$ & устойчивый узел \\
+\hline
+\end{tabular}
+\end{center}
 Решения системы:
 $$x_1 \equiv \pm1,$$
 $$\frac{x_1}{\sqrt{|1-x_1^2|}}=C_1e^t, x_1 \neq \pm 1,$$
 $$x_2=C_2e^{-t}.$$
 Тогда
-$$x_1(t, x_{10}, x_{20}) \xrightarrow[]{t \to {\infty}}
+$$x_1(t, x_{10}, x_{20}) \xrightarrow[t \to +\infty]{}
 \begin{cases}
 	1, &  x_{10} > 0, \\
 	0, &  x_{10} = 0,\\
 	-1, &  x_{10} < 0.
 \end{cases}$$
-$$x_2(t, x_{10}, x_{20}) \xrightarrow{t \xrightarrow{\infty}} 0.$$
+$$x_2(t, x_{10}, x_{20}) \xrightarrow[t \to +\infty]{} 0.$$
 Распишем $\omega$-предельные множества:
 $$\omega(x_{10}, x_{20})=\begin{cases}
-	(1, 0), &  x_{10} > 0, \forall x_{20} \\
-	(0, 0), &  x_{10} = 0,\forall x_{20}\\
-	(-1, 0), &  x_{10} < 0, \forall x_{20}.
+	\{(1, 0)\}, &  x_{10} > 0, \\
+	\{(0, 0)\}, &  x_{10} = 0, \\
+	\{(-1, 0)\}, &  x_{10} < 0,
 \end{cases}$$
-  	Фазовый портрет системы \eqref{eq:task2-1} представлен на рис.~\ref{fig:task2-1}, код построения --- в листинге~\ref{listing:task2-1}.
+при любом $x_{20}$.
+
+  	Фазовый портрет системы \eqref{eq:task2-1} представлен на рис.~\ref{fig:task2-1}.
  
  \begin{figure}[!htb]
  	\centering
@@ -3589,88 +4110,195 @@ $$\omega(x_{10}, x_{20})=\begin{cases}
 
 
 \textbf{Решение задачи \ref{task18-1}}
-\begin{enumerate}
-	\item $f(r) = 1 - r^2$,
-	\item $f(r) = (1 - r^2)^2$,
-	\item 
-Перейдём к полярным координатам: $x_1 = r \cos\theta$, $ x_2 = r \sin\theta$. 
-Тогда $r(t) = \sqrt{x_1(t)^2 + x_2(t)^2}$,  \(\theta = \arctan(x_2(t)/x_1(t))\).
-Дифференцируя уравнения для радиуса и угла, получим:
-\begin{equation*}
-	\dot{r} = \frac{x_1\dot{x}_1 + x_2\dot{x}_2}{\sqrt{x_1^2 + x_2^2}} = \frac{x_1\dot{x}_1 + x_2\dot{x}_2}{r},
-\end{equation*}
-\begin{equation*}
-	\dot{\theta} = \frac{x_1\dot{x}_2 - x_2\dot{x}_1}{r^2}.
-\end{equation*}
 
-Используя \(\dot{x}_1\) и \(\dot{x}_2\) из системы:
-\begin{equation*}
-	\dot{x}_1 = -x_2 + x_1 f(r), \quad \dot{x}_2 = x_1 + x_2 f(r),
-\end{equation*}
-вычислим \(\dot{r}\):
-\begin{equation*}
-	\begin{aligned}
-		x_1\dot{x}_1 + x_2\dot{x}_2 &= x_1(-x_2 + x_1 f(r)) + x_2(x_1 + x_2 f(r)) \\
-		&= -x_1 x_2 + x_1^2 f(r) + x_1 x_2 + x_2^2 f(r) \\
-		&= (x_1^2 + x_2^2) f(r) = r^2 f(r).
-	\end{aligned}
-\end{equation*}
-Отсюда получаем:
-\begin{equation*}
-	\dot{r} = \frac{r^2 f(r)}{r} = r f(r).
-\end{equation*}
+\textit{1. Полярные координаты.}
 
-Для \(\dot{\theta}\):
+Положим $x_1=r\cos\theta$, $x_2=r\sin\theta$, где $r=\sqrt{x_1^2+x_2^2}$, а $\theta$ --- полярный угол. Тогда
 \begin{equation*}
-	\begin{aligned}
-		x_1\dot{x}_2 - x_2\dot{x}_1 &= x_1(x_1 + x_2 f(r)) - x_2(-x_2 + x_1 f(r)) \\
-		&= x_1^2 + x_1 x_2 f(r) + x_2^2 - x_1 x_2 f(r) \\
-		&= x_1^2 + x_2^2 = r^2.
-	\end{aligned}
+r\dot r=x_1\dot x_1+x_2\dot x_2,\qquad r^2\dot\theta=x_1\dot x_2-x_2\dot x_1.
 \end{equation*}
-
-Следовательно:
+Подставим $\dot x_1=-x_2+x_1f(r)$, $\dot x_2=x_1+x_2f(r)$:
 \begin{equation*}
-	\dot{\theta} = \frac{r^2}{r^2} = 1.
+\begin{aligned}
+x_1\dot x_1+x_2\dot x_2&=(x_1^2+x_2^2)f(r)=r^2f(r),\\
+x_1\dot x_2-x_2\dot x_1&=x_1^2+x_2^2=r^2.
+\end{aligned}
 \end{equation*}
-
-Таким образом, в полярных координатах система принимает вид:
+Следовательно,
 \begin{equation}\label{eq:polar}
-	\begin{cases}
-		\dot{r} = r \sin r, \\
-		\dot{\theta} = 1.
-	\end{cases}
+\begin{cases}
+\dot r=r f(r),\\
+\dot\theta=1.
+\end{cases}
 \end{equation}
 
- 
+\textit{2. Решение в форме Коши.}
 
-В полярных координатах состояниями равновесия будут такие точки, для которых \(r \equiv const\) и \(\theta \equiv const\). Но поскольку \(\dot{\theta} = 1\), получим, что единственным состоянием равновесия будет точка, для которой \(r = 0\). Если же \(\dot{r} \equiv const\), \(\dot{\theta} = 1\), то движение является периодическим, а траектория описывает окружность радиуса \(r\) т. ч. \(\sin(r) = 0\). Поскольку \(\sin(r) = 0\) имеет бесконечно много решений, задаваемых формулой \(r = \pi n\), где \(n \in \mathbb{N}\), получаем, что в системе бесконечно много периодических траекторий.
-
-Таким образом:
+Пусть $r_0=\sqrt{x_{10}^2+x_{20}^2}$, $\theta_0$ --- полярный угол точки $(x_{10},\ x_{20})$. Тогда $\theta(t)=\theta_0+t$, а $r(t)$ находится так:
 \begin{itemize}
-	\item Состояние равновесия: \(r=0 \implies (x_1,x_2)=(0,0)\).
-	\item Периодические траектории: \(\{ r = n\pi, \ n \in \mathbb{N}\}\).
+\item если $r_0=0$ или $f(r_0)=0$, то $r(t)\equiv r_0$;
+\item иначе $r(t)$ задаётся неявно: $\displaystyle\int_{r_0}^{r(t)}\frac{ds}{s f(s)}=t$.
+\end{itemize}
+Итак,
+\begin{equation*}
+x_1(t)=r(t)\cos(t+\theta_0),\qquad x_2(t)=r(t)\sin(t+\theta_0).
+\end{equation*}
+
+\textit{3. Равновесия и циклы.}
+
+\begin{itemize}
+\item Так как $\dot\theta=1\ne0$, единственное состояние равновесия --- начало координат.
+\item Периодические траектории --- окружности $r=r_*>0$ с $f(r_*)=0$ (период $2\pi$).
 \end{itemize}
 
-  На фазовом портрете системы (Рис. \ref{fig1}) изображены:
+Устойчивость определяется так:
 \begin{itemize}
-	\item Неустойчивое состояние равновесия в точке \((0,0)\),
-	\item Чередующиеся устойчивые и неустойчивые замкнутые орбиты \(\{ r = n\pi, \ n \in \mathbb{N}\}\).
+\item цикл $r=r_*$: так как $\dfrac{d}{dr}\bigl(rf(r)\bigr)\Big|_{r_*}=r_*f'(r_*)$, цикл устойчив при $f'(r_*)<0$ и неустойчив при $f'(r_*)>0$. Если $f'(r_*)=0$, смотрим на знак $f$ по обе стороны от $r_*$;
+\item начало координат: собственные числа линеаризации равны $f(0)\pm i$, поэтому оно устойчиво при $f(0)<0$ и неустойчиво при $f(0)>0$. Если $f(0)=0$, смотрим на знак $f$ при малых $r>0$.
 \end{itemize}
+
+\textit{4. Три случая.}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{|c|p{0.15\linewidth}|p{0.26\linewidth}|p{0.3\linewidth}|}
+\hline
+$f(r)$ & начало координат & циклы & поведение траекторий \\
+\hline
+$1-r^2$ & неустойчиво & $r=1$ устойчив & наматываются на $r=1$ \\
+\hline
+$(1-r^2)^2$ & неустойчиво & $r=1$ полуустойчив & изнутри $\to r=1$, снаружи $\to\infty$ \\
+\hline
+$\sin r$ & неустойчиво & $r=n\pi$: при нечётных $n$ устойчивы, при чётных неустойчивы & к ближайшему устойчивому циклу \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{enumerate}
+\item $f(r)=1-r^2$. Решение (как в задаче \ref{task2-2}):
+\begin{equation*}
+r(t)=\frac{r_0}{\sqrt{e^{-2t}+r_0^2(1-e^{-2t})}}.
+\end{equation*}
+Здесь $f(0)=1>0$ и $f'(1)=-2<0$.
+
+\item $f(r)=(1-r^2)^2$. Так как $\displaystyle\int\frac{ds}{s(1-s^2)^2}=\frac12\ln\frac{s^2}{|1-s^2|}+\frac1{2(1-s^2)}$, решение задаётся неявно:
+\begin{equation*}
+\frac12\ln\frac{r^2}{|1-r^2|}+\frac{1}{2(1-r^2)}=t+C,
+\end{equation*}
+где $C$ определяется по $r_0$. Здесь $f(0)=1>0$, а $f'(1)=0$ и $f\ge0$, поэтому $\dot r\ge0$ по обе стороны от $r=1$, и цикл полуустойчив. При $r_0>1$ интеграл $\int_{r_0}^{\infty}\frac{ds}{s(1-s^2)^2}$ сходится, поэтому $r\to\infty$ за конечное время.
+
+\item $f(r)=\sin r$. Система принимает вид
+\begin{equation*}
+\begin{cases}
+\dot r=r\sin r,\\
+\dot\theta=1.
+\end{cases}
+\end{equation*}
+Здесь $f(0)=0$, но $\sin r>0$ при малых $r>0$, поэтому нуль неустойчив. Циклы --- окружности $r=n\pi$, $n\in\mathbb N$, причём $f'(n\pi)=(-1)^n$.
+\end{enumerate}
+
+Фазовые портреты: для $f(r)=1-r^2$ система совпадает с системой задачи~\ref{task2-4} (рис.~\ref{fig:task2-4}), для $f(r)=(1-r^2)^2$ --- рис.~\ref{fig:task18-1-2}, для $f(r)=\sin r$ --- рис.~\ref{fig:task6-3}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{images/task18-1_pp2}
+\caption{Фазовый портрет к задаче~\ref{task18-1} для $f(r)=(1-r^2)^2$. Красным показано неустойчивое равновесие $(0,0)$, оранжевым --- полуустойчивый цикл $x_1^2+x_2^2=1$.}
+\label{fig:task18-1-2}
+\end{figure}
 
 \begin{figure}[!h]
-	\begin{centering}
-		\includegraphics[width=0.6\linewidth]{images/task6-3_pp}
-		\caption{Фазовый портрет рассматриваемой системы для \( f(r)=\sin(r)\).}
-		\label{fig:task6-3}
-	\end{centering}
+\begin{centering}
+\includegraphics[width=0.6\linewidth]{images/task6-3_pp}
+\caption{Фазовый портрет рассматриваемой системы для $f(r)=\sin r$.}
+\label{fig:task6-3}
+\end{centering}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+
+\textbf{Решение задачи \ref{task21-2}}
+
+\textit{1. Состояния равновесия.}
+
+Из $\dot x_1=x_1(x_1-x_2)=0$ и $\dot x_2=-x_2+x_1^2=0$ получаем две точки: $(0,0)$ и $(1,1)$. Матрица Якоби
+\begin{equation*}
+J=\begin{pmatrix} 2x_1-x_2 & -x_1\\ 2x_1 & -1\end{pmatrix}
+\end{equation*}
+имеет собственные числа $0,\,-1$ в точке $(0,0)$ (седло-узел) и $\pm i$ в точке $(1,1)$ (линейное приближение не определяет устойчивость).
+
+\textit{2. ДС.}
+
+Правая часть --- многочлен, поэтому решение единственно. Прямая $x_1=0$ инвариантна ($\dot x_1=0$ на ней), поэтому знак $x_1$ сохраняется. Покажем, что при $t\ge0$ решение не уходит на бесконечность за конечное время.
+
+Если $x_2<0$, то $\dot x_2=-x_2+x_1^2>0$, поэтому $x_2(t)\ge-m$, где $m=\max\{0,-x_{20}\}$. Пусть $x_1>0$ и $w=x_1-x_2$. Тогда
+\begin{equation*}
+\frac{d}{dt}\ln x_1=w,\qquad \dot w=x_2(1-x_1).
+\end{equation*}
+Производная $\dot w$ положительна только в двух случаях:
+\begin{itemize}
+\item $x_2>0$, $x_1<1$: здесь $w<1$;
+\item $x_2<0$, $x_1>1$: здесь $x_1<w$, поэтому $\dot w\le m x_1\le m w$.
+\end{itemize}
+Отсюда $w(t)\le\max\{w_0,1\}e^{mt}$, а значит, $x_1(t)\le x_{10}\exp\int_0^t w$ ограничено на каждом конечном отрезке. Тогда $x_2$ ограничено как решение линейного уравнения $\dot x_2=-x_2+x_1^2(t)$. При $x_1\le0$ ограниченность при $t\ge0$ следует из п.~3. Следовательно, ОДУ порождает ДС $\left(\{\varphi^t\}_{t\in\mathbb R_+},\ (\mathbb R^2,\ \|\cdot\|)\right)$.
+
+\textit{3. $\omega(p)=\{(0,0)\}$ при $x_1\le0$.}
+
+При $x_{10}=0$ имеем $x_1\equiv0$, $x_2=x_{20}e^{-t}\to0$.
+
+Пусть $x_{10}<0$. Тогда $x_1(t)<0$ при всех $t$, и других равновесий в полуплоскости $x_1<0$ нет. Изоклины $x_2=x_1$ ($\dot x_1=0$) и $x_2=x_1^2$ ($\dot x_2=0$) делят её на три области:
+\begin{equation*}
+\begin{aligned}
+&A=\{x_2>x_1^2\}: && \dot x_1>0,\ \dot x_2<0,\\
+&B=\{x_1<x_2<x_1^2\}: && \dot x_1>0,\ \dot x_2>0,\\
+&C=\{x_2<x_1\}: && \dot x_1<0,\ \dot x_2>0.
+\end{aligned}
+\end{equation*}
+
+Траектории пересекают изоклины только в одну сторону:
+\begin{itemize}
+\item на $x_2=x_1$: $\frac{d}{dt}(x_2-x_1)=x_1^2-x_1>0$, переход только из $C$ в $B$;
+\item на $x_2=x_1^2$: $\frac{d}{dt}(x_2-x_1^2)=-2x_1^3(1-x_1)>0$, переход только из $B$ в $A$.
+\end{itemize}
+
+В $C$ траектория остаётся конечное время. Действительно, там $x_1$ убывает и $x_2<x_1<0$, поэтому $\dot x_2>-x_2>-x_1\ge|x_1(t_0)|>0$. Значит, $x_2$ растёт с положительной скоростью, оставаясь меньше нуля, что возможно лишь конечное время. При этом $0<x_1-x_2<-x_2(t_0)$, поэтому $|\dot x_1|\le|x_2(t_0)|\,|x_1|$, и $x_1$ не уходит на бесконечность.
+
+Поэтому с некоторого момента траектория навсегда остаётся либо в $B$, либо в $A$ (из $B$ можно уйти только в $A$, из $A$ --- никуда). В обеих областях $x_1$ и $x_2$ монотонны и ограничены:
+\begin{itemize}
+\item в $B$: $x_1(t_0)\le x_1<0$, $x_1<x_2<x_1^2\le x_1(t_0)^2$;
+\item в $A$: $x_1(t_0)\le x_1<0$, $0<x_2\le x_2(t_0)$.
+\end{itemize}
+Значит, $\varphi^t(p)$ сходится к некоторой точке с $x_1\le0$. Предел движения автономной системы --- состояние равновесия, а единственное равновесие с $x_1\le0$ --- это $(0,0)$. Итак, $\omega(p)=\{(0,0)\}$ при $x_{10}\le0$.
+
+\textit{4. Фазовый портрет и точность метода.}
+
+При $x_{10}>0$ траектории проходят вблизи $(0,0)$, уходят от него вдоль центрального многообразия $x_2\approx x_1^2$ (на нём $\dot x_1\approx x_1^2>0$) и по медленной спирали стремятся к $(1,1)$. Портрет чувствителен к точности метода:
+\begin{itemize}
+\item в $(1,1)$ линейная часть --- центр, а нелинейное притяжение слабое. Метод Эйлера с шагом $h$ умножает амплитуду линейных колебаний на $\sqrt{1+h^2}>1$ за шаг и даёт ложный предельный цикл (рис.~\ref{fig:task21-2-euler}). Точный метод показывает устойчивый фокус (рис.~\ref{fig:task21-2-acc});
+\item вблизи $(0,0)$ при $x_1>0$ движение очень медленное, и на конечном отрезке интегрирования траектории выглядят сходящимися к $(0,0)$, хотя затем уходят к $(1,1)$.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{images/task21-2_pp_euler}
+\caption{Фазовый портрет к задаче~\ref{task21-2}, метод Эйлера, шаг $h=0{,}05$: вокруг $(1,1)$ возникает ложный цикл.}
+\label{fig:task21-2-euler}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{images/task21-2_pp_accurate}
+\caption{Тот же портрет, метод Дорманда--Принса 8-го порядка, погрешность $10^{-12}$: спираль сходится к $(1,1)$. Красным показано неустойчивое равновесие $(0,0)$, зелёным --- устойчивый фокус $(1,1)$.}
+\label{fig:task21-2-acc}
+\end{minipage}
 \end{figure}
 
 
-\end{enumerate}
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 
 
 
@@ -3678,9 +4306,7 @@ $$\omega(x_{10}, x_{20})=\begin{cases}
 \textbf{Решение задачи \ref{task22-1}}
 
 
-1)  Интегрируя динамическую систему методом Рунге-Кутта 4 порядка с прямым и обратным временем вычислены точки, находящиеся на устойчивых и неустойчивых предельных циклах. Также были использованы другие случайно взятые начальные данные. Координаты всех начальных данных показаны в таблице \ref{tab:table_x0y01}.
-
-\vspace{50mm}
+1)  Интегрируя динамическую систему методом Рунге-Кутта 4 порядка с прямым и обратным временем вычислены точки, находящиеся на устойчивых и неустойчивых предельных циклах. Также были использованы другие случайно взятые начальные данные. Координаты всех начальных данных показаны в таблицах \ref{tab:table_x0y01} и \ref{tab:table_x0y02}. Периодическим траекториям отвечают $x_{20}\approx\pm3{,}86$ (устойчивый цикл) и $x_{20}\approx\pm7{,}04$ (неустойчивый цикл), в таблицах им соответствуют ближайшие значения $\pm3{,}84$ и $\pm7{,}16$.
 
 \begin{table}[ht]
 	\centering
@@ -3691,6 +4317,7 @@ $$\omega(x_{10}, x_{20})=\begin{cases}
 		$x_2$ & -9.5 & -9 & -8 & -7.16 & -6 & -5 & -3.84 & -3 & -2 & -1\\
 		\hline
 	\end{tabular}
+    \caption{Начальные данные, $x_{20}<0$.}
 	\label{tab:table_x0y01}
 \end{table}
 
@@ -3703,36 +4330,35 @@ $$\omega(x_{10}, x_{20})=\begin{cases}
 		$x_2$ & 0 & 1 & 2 & 3 & 3.84 & 5 & 6 & 7.16 & 8 & 9 & 9.5\\
 		\hline
 	\end{tabular}
-	\caption{Начальные данные.}
+	\caption{Начальные данные, $x_{20}\ge0$.}
 	\label{tab:table_x0y02}
 \end{table}
 
-2) Используя начальные данные из таблицы \ref{tab:table_x0y02} были построены фазовые портреты систем с другими значениями функции \(g(x_1)\) представленные на рис. \ref{fig:task22_g1_20}, \ref{fig:task22_g2_20}, \ref{fig:task22_g3_20} и \ref{fig:task22_g4_20}. \\
-Моделирование показывает, что две системы на рис. \ref{fig:task22_g1_20} и \ref{fig:task22_g3_20} обладают одним устойчивым предельным циклом. Система на рис. \ref{fig:task22_g2_20} имеет два предельных цикла: устойчивый и неустойчивый. Система на рис. \ref{fig:task22_g4_20} не обладает предельными циклами. Неустойчивым с.р. же обладают все выше перечисленные системы.
+2) Используя начальные данные из таблиц \ref{tab:table_x0y01} и \ref{tab:table_x0y02}, были построены фазовые портреты систем с другими значениями функции \(g(x_1)\) представленные на рис. \ref{fig:task22_g1_20}, \ref{fig:task22_g2_20}, \ref{fig:task22_g3_20} и \ref{fig:task22_g4_20}. \\
+Моделирование показывает, что две системы на рис. \ref{fig:task22_g1_20} и \ref{fig:task22_g3_20} обладают одним устойчивым предельным циклом. Система на рис. \ref{fig:task22_g2_20} имеет два предельных цикла: устойчивый и неустойчивый. Система на рис. \ref{fig:task22_g4_20} не обладает предельными циклами. Во всех системах начало координат --- неустойчивое равновесие.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.6\linewidth]{images/g1_20.pdf}
 	\caption{Фазовый портрет системы \eqref{eq:task22_system}. Параметры $b = 0.5$, $g(x_1) = 1 - x_1^2 + \frac{x_1^4}{4!} - \frac{x_1^6}{6!}$.}
 	\label{fig:task22_g1_20}
 \end{figure}
 
-\begin{figure}[!h]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.6\linewidth]{images/g2_20.pdf}
 	\caption{Фазовый портрет системы \eqref{eq:task22_system}. Параметры $b = 0.5$, $g(x_1) = 1 - x_1^2 + \frac{x_1^4}{4!}$.}
 	\label{fig:task22_g2_20}
 \end{figure}
-\vspace{5000mm}
 
-\begin{figure}[!h]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.6\linewidth]{images/g3_20.pdf}
 	\caption{Фазовый портрет системы \eqref{eq:task22_system}. Параметры $b = 0.5$, $g(x_1) = 1 - x_1^2$.}
 	\label{fig:task22_g3_20}
 \end{figure}
 
-\begin{figure}[!h]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.6\linewidth]{images/g4_20.pdf}
 	\caption{Фазовый портрет системы \eqref{eq:task22_system}. Параметры $b = 0.5$, $g(x_1) = 1$.}
@@ -7111,6 +7737,15 @@ Whitney~H. Regular families of curves.~I,~II~// Proc. Natl. Acad. Sci. USA. --- 
 
 \bibitem{Andronov1966}
 Качественная теория динамических систем второго порядка / А. А. Андронов, Е. А. Леонтович, И. И. Гордон, А. Г. Майер. — Москва : Наука, 1966. — 568 с.
+
+\bibitem{Birkhoff-1927}
+Birkhoff~G.\,D. Dynamical Systems. --- New York: Amer. Math. Soc., 1927. --- (Amer. Math. Soc. Colloq. Publ.; Vol.~9).
+
+\bibitem{Ladyzhenskaya-1987}
+Ладыженская~О.\,А. О нахождении минимальных глобальных аттракторов для уравнений Навье--Стокса и других уравнений с частными производными~// Успехи матем. наук. --- 1987. --- Т.~42, вып.~6. --- С.~25--60.
+
+\bibitem{Wiggins-2003}
+Wiggins~S. Introduction to Applied Nonlinear Dynamical Systems and Chaos. --- 2nd~ed. --- New York: Springer, 2003.
 
 \end{thebibliography}
 
